@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "conveyor-belts",
+  "version": "${version}",
+  "name": "Conveyor Belts",
+  "description": "Mod that adds configurable Conveyor Belts",
+  "authors": [
+    "BillBodkin"
+  ],
+  "contact": {
+    "website": "cablepost.co.uk",
+    "repo": "https://gitlab.com/billyg270/conveyor-belts"
+  },
+  "license": "MIT",
+  "icon": "assets/conveyorbelts/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "client": [
+      "uk.co.cablepost.conveyorbelts.client.ConveyorBeltsClient"
+    ],
+    "main": [
+      "uk.co.cablepost.conveyorbelts.ConveyorBelts"
+    ]
+  },
+  "mixins": [
+    "conveyor-belts.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.13.3",
+    "fabric": "*",
+    "minecraft": "1.18.2"
+  }
+}
