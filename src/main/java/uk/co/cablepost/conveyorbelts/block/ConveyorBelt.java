@@ -38,17 +38,16 @@ public class ConveyorBelt extends BlockWithEntity {
         FACING = Properties.HORIZONTAL_FACING;
     }
 
-    public ConveyorBelt(Settings settings) {
+    public ConveyorBelt(Settings settings, boolean skipSetDefaultState) {
         super(settings);
+        if(!skipSetDefaultState){
+            return;
+        }
         this.setDefaultState(
                 this.stateManager.getDefaultState()
                         .with(ENABLED, true)
                         .with(FACING, Direction.NORTH)
         );
-    }
-
-    public ConveyorBelt(Settings settings, boolean skipSetDefaultState) {
-        super(settings);
     }
 
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {

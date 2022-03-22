@@ -133,9 +133,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
         return sideTransferAttempts[sideIndex] > sideTransferAttempts[1 - sideIndex];//can go if this side has been trying for longer then the other
     }
 
-    public boolean moveToNextBelt(Direction direction, int fromSlot){
-        ConveyorBeltBlockEntity conveyorBlockEntityInfront = getConveyorBlockEntityAt(world, pos.offset(direction));
-
+    public boolean moveToNextBelt(Direction direction, int fromSlot, ConveyorBeltBlockEntity conveyorBlockEntityInfront){
         if(conveyorBlockEntityInfront == null){
             return false;
         }
@@ -199,6 +197,11 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
         conveyorBlockEntityInfront.markDirty();
 
         return true;
+    }
+
+    public boolean moveToNextBelt(Direction direction, int fromSlot){
+        ConveyorBeltBlockEntity conveyorBlockEntityInfront = getConveyorBlockEntityAt(world, pos.offset(direction));
+        return moveToNextBelt(direction, fromSlot, conveyorBlockEntityInfront);
     }
 
     public void resetCooldowns(int slot){

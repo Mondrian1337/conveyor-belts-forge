@@ -1,0 +1,8 @@
+{
+  "parent": "conveyorbelts:block/sloped_up_conveyor_belt",
+  "gui": {
+    "rotation": [90, 0, 0],
+    "translation": [0, 0, 0],
+    "scale": [1.0, 1.0, 1.0]
+  }
+}

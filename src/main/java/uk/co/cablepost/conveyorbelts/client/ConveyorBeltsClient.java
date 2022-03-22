@@ -17,6 +17,9 @@ public class ConveyorBeltsClient implements ClientModInitializer {
         ScreenRegistry.register(ConveyorBelts.CONVEYOR_BELT_SCREEN_HANDLER, ConveyorBeltScreen::new);
         BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
 
+        ScreenRegistry.register(ConveyorBelts.SLOPED_CONVEYOR_BELT_SCREEN_HANDLER, ConveyorBeltScreen::new);
+        BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.SLOPED_CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
+
         ScreenRegistry.register(ConveyorBelts.FILTER_CONVEYOR_BELT_SCREEN_HANDLER, FilterConveyorBeltScreen::new);
         BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.FILTER_CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
     }

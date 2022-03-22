@@ -13,8 +13,10 @@ import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3f;
 import uk.co.cablepost.conveyorbelts.block.ConveyorBelt;
+import uk.co.cablepost.conveyorbelts.block.SlopedConveyorBelt;
 import uk.co.cablepost.conveyorbelts.blockEntity.ConveyorBeltBlockEntity;
 import uk.co.cablepost.conveyorbelts.blockEntity.FilterConveyorBeltBlockEntity;
+import uk.co.cablepost.conveyorbelts.blockEntity.SlopedConveyorBeltBlockEntity;
 
 import java.util.Objects;
 
@@ -88,6 +90,15 @@ public class ConveyorBeltBlockEntityRenderer<T extends ConveyorBeltBlockEntity> 
 
         float height = hasDepth ? 0.31f : 0.39f;
         float itemScale = 0.7f;
+
+        if(blockEntity instanceof SlopedConveyorBeltBlockEntity){
+            if(((SlopedConveyorBeltBlockEntity)blockEntity).getCachedState().get(SlopedConveyorBelt.DOWN)){
+                height += 1f - offset;
+            }
+            else{
+                height += offset;
+            }
+        }
 
         if (facing == Direction.NORTH) {
             translated = new Vec3f(0.5f + sidewaysOffset, height, 1 - offset);

@@ -27,34 +27,9 @@ import uk.co.cablepost.conveyorbelts.blockEntity.FilterConveyorBeltBlockEntity;
 
 import java.util.Objects;
 
-public class FilterConveyorBelt extends ConveyorBelt{
+public class FilterConveyorBelt extends ConveyorBelt {
     public FilterConveyorBelt(Settings settings) {
-        super(settings, true);
-        this.setDefaultState(
-                this.stateManager.getDefaultState()
-                        .with(ENABLED, true)
-                        .with(FACING, Direction.NORTH)
-        );
-    }
-
-    @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(
-                ENABLED,
-                FACING
-        );
-    }
-
-    @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
-        Direction facing = ctx.getPlayerFacing();
-        if(Objects.requireNonNull(ctx.getPlayer()).isSneaking()){
-            facing = facing.getOpposite();
-        }
-        return this.getDefaultState()
-                .with(ENABLED, !ctx.getWorld().isReceivingRedstonePower(ctx.getBlockPos()))
-                .with(FACING, facing)
-                ;
+        super(settings, false);
     }
 
     @Override
@@ -71,19 +46,6 @@ public class FilterConveyorBelt extends ConveyorBelt{
     @Override
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
         return VoxelShapes.cuboid(0.0f, 0.0f, 0.0f, 1.0f, 0.75f, 1.0f);
-    }
-
-    @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (!world.isClient) {
-            NamedScreenHandlerFactory screenHandlerFactory = state.createScreenHandlerFactory(world, pos);
-
-            if (screenHandlerFactory != null) {
-                player.openHandledScreen(screenHandlerFactory);
-            }
-        }
-
-        return ActionResult.SUCCESS;
     }
 
     @Override
