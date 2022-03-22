@@ -14,6 +14,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3f;
 import uk.co.cablepost.conveyorbelts.block.ConveyorBelt;
 import uk.co.cablepost.conveyorbelts.blockEntity.ConveyorBeltBlockEntity;
+import uk.co.cablepost.conveyorbelts.blockEntity.FilterConveyorBeltBlockEntity;
 
 import java.util.Objects;
 
@@ -36,7 +37,8 @@ public class ConveyorBeltBlockEntityRenderer<T extends ConveyorBeltBlockEntity> 
 
         int forwardSlots = 3;
         int forwardSlotsSize = 3;
-        if(blockEntity.size() == 6){//filter
+
+        if(blockEntity instanceof FilterConveyorBeltBlockEntity){
             forwardSlots = 2;
             forwardSlotsSize = 4;
         }
@@ -58,7 +60,7 @@ public class ConveyorBeltBlockEntityRenderer<T extends ConveyorBeltBlockEntity> 
             }
         }
 
-        if(blockEntity.size() == 6) {//filter
+        if(blockEntity instanceof FilterConveyorBeltBlockEntity){
             if (!beltInv.get(2).isEmpty()) {
                 renderBeltItem(blockEntity, matrices, vertexConsumers, light, overlay, beltInv.get(2), 0.5f, -getTransferCooldownOffset(blockEntity, 2) / 2);
             }
@@ -73,7 +75,7 @@ public class ConveyorBeltBlockEntityRenderer<T extends ConveyorBeltBlockEntity> 
     }
 
     public float getTransferCooldownOffset(ConveyorBeltBlockEntity blockEntity, int slot){
-        return (((float) blockEntity.transferCooldown - (float) blockEntity.transferCooldownCounter[slot]) / (float) blockEntity.transferCooldown);
+        return 1f - ((float) blockEntity.transferCooldownCounter[slot] / (float) blockEntity.transferCooldown);
     }
 
     public void renderBeltItem(ConveyorBeltBlockEntity blockEntity, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, ItemStack itemStack, float offset, float sidewaysOffset){

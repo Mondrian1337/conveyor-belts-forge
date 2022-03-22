@@ -9,7 +9,6 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SidedInventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.Packet;
@@ -23,7 +22,6 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.ConveyorBelts;
@@ -111,6 +109,12 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
     }
 
     public boolean canMoveHereFromSide(World world, int sideIndex){
+
+        if(sideIndex == 2){
+            sideTransferLatestAttempt[2] = world.getTime();//sideTransferLatestAttempt[2] is top side
+            return canMoveToSlot(1);
+        }
+
         sideTransferAttempts[sideIndex] += 1;
         sideTransferLatestAttempt[sideIndex] = world.getTime();
 
@@ -119,100 +123,128 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
         }
 
         if(!(sideTransferLatestAttempt[2] < (world.getTime() - 1))){
-            return false;//hopper above trying to get in
+            return false;//hopper above trying to get in - takes priority
         }
 
         if(!canMoveToSlot(1)){
-            return false;//slot behind target belt trying to get in
+            return false;//slot behind target belt trying to get in - takes priority
         }
 
-        return sideTransferAttempts[sideIndex] > sideTransferAttempts[1 - sideIndex];
+        return sideTransferAttempts[sideIndex] > sideTransferAttempts[1 - sideIndex];//can go if this side has been trying for longer then the other
     }
 
-    public boolean canMoveHereFromTop(World world){
-        sideTransferLatestAttempt[2] = world.getTime();
-        return canMoveToSlot(1);
+    public boolean moveToNextBelt(Direction direction, int fromSlot){
+        ConveyorBeltBlockEntity conveyorBlockEntityInfront = getConveyorBlockEntityAt(world, pos.offset(direction));
+
+        if(conveyorBlockEntityInfront == null){
+            return false;
+        }
+
+        Direction directionOfBeltInfront = conveyorBlockEntityInfront.world.getBlockState(conveyorBlockEntityInfront.pos).get(ConveyorBelt.FACING);
+
+        if(directionOfBeltInfront.getOpposite() == direction){
+            //belts are facing towards each-over, item can move
+            return false;
+        }
+
+        if(conveyorBlockEntityInfront instanceof FilterConveyorBeltBlockEntity && directionOfBeltInfront != direction){
+            //output of filter belt is facing towards this, can't move
+            return false;
+        }
+
+        int newOffset = transferSidewaysOffset[fromSlot];
+        int newSlot = 0;
+        int sideIndex = -1;
+        boolean canMove = true;
+
+        if(direction.rotateClockwise(Direction.Axis.Y) == directionOfBeltInfront){
+            newOffset = 50;
+            newSlot = 1;
+            sideIndex = 0;
+        }
+
+        if(direction.rotateCounterclockwise(Direction.Axis.Y) == directionOfBeltInfront){
+            newOffset = -50;
+            newSlot = 1;
+            sideIndex = 1;
+        }
+
+        if(sideIndex != -1){
+            if(!conveyorBlockEntityInfront.canMoveHereFromSide(world, sideIndex)){
+                canMove = false;
+            }
+        }
+
+        if(!canMove){
+            return false;
+        }
+
+        //move item there
+        if(!transferToEmpty(this, fromSlot, conveyorBlockEntityInfront, newSlot)){
+            return false;
+        }
+
+        if(sideIndex == 0 || sideIndex == 1){
+            //going onto left or right side of next belt, cooldown is halved as will be joining halfway into the second slot
+            conveyorBlockEntityInfront.transferCooldownCounter[newSlot] = (int)((float)conveyorBlockEntityInfront.transferCooldown * 0.5);
+        }
+        else{
+            //going onto beck of next belt
+            conveyorBlockEntityInfront.transferCooldownCounter[newSlot] = conveyorBlockEntityInfront.transferCooldown;
+        }
+
+        conveyorBlockEntityInfront.transferSidewaysOffset[newSlot] = newOffset;
+
+        markDirty();
+        conveyorBlockEntityInfront.markDirty();
+
+        return true;
+    }
+
+    public void resetCooldowns(int slot){
+        transferCooldownCounter[slot] = transferCooldown;
+        transferSidewaysOffset[slot] = 0;
+    }
+
+    public void updateCooldowns(int slot){
+        transferCooldownCounter[slot] -= 1;
+
+        if(transferSidewaysOffset[slot] > 0){
+            transferSidewaysOffset[slot] -= 2;
+        }
+        else if(transferSidewaysOffset[slot] < 0){
+            transferSidewaysOffset[slot] += 2;
+        }
     }
 
     public static void serverTick(World world, BlockPos pos, BlockState state, ConveyorBeltBlockEntity blockEntity) {
-        for(int i = 0; i < blockEntity.size(); i++) {
+        for(int i = 0; i < 3; i++) {
             if(blockEntity.getStack(i).isEmpty()){
-                blockEntity.transferCooldownCounter[i] = blockEntity.transferCooldown;
-                blockEntity.transferSidewaysOffset[i] = 0;
-            } else {
-                if(state.get(ConveyorBelt.ENABLED)){
-                    blockEntity.transferCooldownCounter[i] -= 1;
+                //if empty slot, reset cool-downs
+                blockEntity.resetCooldowns(i);
+                continue;
+            }
 
-                    if(blockEntity.transferSidewaysOffset[i] > 0){
-                        blockEntity.transferSidewaysOffset[i] -= 2;
-                    }
-                    else if(blockEntity.transferSidewaysOffset[i] < 0){
-                        blockEntity.transferSidewaysOffset[i] += 2;
-                    }
+            if(state.get(ConveyorBelt.ENABLED)){
+                //if belt is enabled, update cool-downs
+                blockEntity.updateCooldowns(i);
+            }
+
+            //if cool-down has run down, meaning item can goto next slot
+            if (blockEntity.transferCooldownCounter[i] <= 0) {
+                blockEntity.transferCooldownCounter[i] = 0;
+
+                if(i == 2){
+                    //if last slot in belt, will goto next belt
+                    Direction direction = state.get(ConveyorBelt.FACING);
+                    blockEntity.moveToNextBelt(direction, i);
                 }
+                else {
+                    //else, moving from one slot to another within this belt
 
-                if (blockEntity.transferCooldownCounter[i] <= 0) {
-                    blockEntity.transferCooldownCounter[i] = 0;
-                    boolean moved = false;
-
-                    if(i == blockEntity.size() - 1){
-                        Direction direction = state.get(ConveyorBelt.FACING);
-                        ConveyorBeltBlockEntity conveyorBlockEntityInfront = getConveyorBlockEntityAt(world, pos.offset(direction));
-                        Inventory invInfront = conveyorBlockEntityInfront;
-                        if(invInfront != null){
-                            Direction infrontDirection = conveyorBlockEntityInfront.world.getBlockState(conveyorBlockEntityInfront.pos).get(ConveyorBelt.FACING);
-
-                            if(infrontDirection.getOpposite() != direction){
-                                int newOffset = blockEntity.transferSidewaysOffset[i];
-                                int newSlot = 0;
-                                int sideIndex = -1;
-                                boolean canMove = true;
-
-                                if(direction.rotateClockwise(Direction.Axis.Y) == infrontDirection){
-                                    newOffset = 50;
-                                    newSlot = 1;
-                                    sideIndex = 0;
-                                }
-
-                                if(direction.rotateCounterclockwise(Direction.Axis.Y) == infrontDirection){
-                                    newOffset = -50;
-                                    newSlot = 1;
-                                    sideIndex = 1;
-                                }
-
-                                if(sideIndex != -1){
-                                    if(!conveyorBlockEntityInfront.canMoveHereFromSide(world, sideIndex)){
-                                        canMove = false;
-                                    }
-                                }
-
-                                if(canMove){
-                                    //move first item there
-                                    moved = transferToEmpty(blockEntity, blockEntity.size() - 1, invInfront, newSlot);
-
-                                    if(moved){
-                                        if(sideIndex == 0 || sideIndex == 1){
-                                            conveyorBlockEntityInfront.transferCooldownCounter[newSlot] = (int)((float)conveyorBlockEntityInfront.transferCooldown * 0.5);
-                                        }
-                                        else{
-                                            conveyorBlockEntityInfront.transferCooldownCounter[newSlot] = conveyorBlockEntityInfront.transferCooldown;
-                                        }
-                                        conveyorBlockEntityInfront.transferSidewaysOffset[newSlot] = newOffset;
-                                        invInfront.markDirty();
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    else {
-                        moved = transferToEmpty(blockEntity, i, blockEntity, i + 1);
-                        if(moved){
-                            blockEntity.transferCooldownCounter[i + 1] = blockEntity.transferCooldown;
-                            blockEntity.transferSidewaysOffset[i + 1] = blockEntity.transferSidewaysOffset[i];
-                        }
-                    }
-
-                    if(moved){
+                    if(transferToEmpty(blockEntity, i, blockEntity, i + 1)){
+                        blockEntity.transferCooldownCounter[i + 1] = blockEntity.transferCooldown;
+                        blockEntity.transferSidewaysOffset[i + 1] = blockEntity.transferSidewaysOffset[i];
                         blockEntity.markDirty();
                     }
                 }
@@ -227,14 +259,6 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
 
             ItemStack toMove = from.removeStack(fromSlot);
             to.setStack(toSlot, toMove);
-
-
-            /*
-            to.markDirty();
-            if(from != to) {
-                from.markDirty();
-            }
-            */
 
             return true;
         }
@@ -366,7 +390,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
         }
 
         if(dir == Direction.UP){
-            return slot == 1 && canMoveHereFromTop(Objects.requireNonNull(getWorld()));
+            return slot == 1 && canMoveHereFromSide(Objects.requireNonNull(getWorld()), 2);
         }
 
         int sideIndex = -1;
