@@ -21,13 +21,28 @@ import uk.co.cablepost.conveyorbelts.blockEntity.SlopedConveyorBeltBlockEntity;
 import uk.co.cablepost.conveyorbelts.screenHandler.ConveyorBeltScreenHandler;
 import uk.co.cablepost.conveyorbelts.screenHandler.FilterConveyorBeltScreenHandler;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class ConveyorBelts implements ModInitializer {
     public static final String MOD_ID = "conveyorbelts";
 
-    public ConveyorBelt CONVEYOR_BELT = new ConveyorBelt(FabricBlockSettings.of(Material.METAL).strength(0.8f), false);
+    public Map<String, Integer> BELT_TIERS = new HashMap<>(){{
+        put("leather", 30);
+        put("iron", 20);
+        put("gold", 10);
+        put("diamond", 5);
+    }};
+
     public static final Identifier CONVEYOR_BELT_IDENTIFIER = new Identifier(MOD_ID, "conveyor_belt");
-    public static BlockEntityType<ConveyorBeltBlockEntity> CONVEYOR_BELT_BLOCK_ENTITY;
     public static final ScreenHandlerType<ConveyorBeltScreenHandler> CONVEYOR_BELT_SCREEN_HANDLER = ScreenHandlerRegistry.registerSimple(CONVEYOR_BELT_IDENTIFIER, ConveyorBeltScreenHandler::new);
+
+    public String currentConveyorBeltInitted;
+
+    public Map<String, ConveyorBelt> CONVEYOR_BELTS = new HashMap<>();
+    public Map<String, Identifier> CONVEYOR_BELTS_IDENTIFIERS = new HashMap<>();
+    public Map<String, BlockEntityType<ConveyorBeltBlockEntity>> CONVEYOR_BELTS_BLOCK_ENTITIES = new HashMap<>();
+
 
     public ConveyorBelt SLOPED_CONVEYOR_BELT = new SlopedConveyorBelt(FabricBlockSettings.of(Material.METAL).strength(0.8f));
     public static final Identifier SLOPED_CONVEYOR_BELT_IDENTIFIER = new Identifier(MOD_ID, "sloped_conveyor_belt");
@@ -41,16 +56,27 @@ public class ConveyorBelts implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        CONVEYOR_BELT_BLOCK_ENTITY = Registry.register(
-                Registry.BLOCK_ENTITY_TYPE,
-                CONVEYOR_BELT_IDENTIFIER,
-                FabricBlockEntityTypeBuilder.create(
-                        ConveyorBeltBlockEntity::new,
-                        CONVEYOR_BELT
-                ).build(null)
-        );
-        Registry.register(Registry.BLOCK, CONVEYOR_BELT_IDENTIFIER, CONVEYOR_BELT);
-        Registry.register(Registry.ITEM, CONVEYOR_BELT_IDENTIFIER, new BlockItem(CONVEYOR_BELT, new FabricItemSettings().group(ItemGroup.REDSTONE)));
+        GlobalStorage.getInstance().mainObject = this;
+
+        for (Map.Entry<String, Integer> entry : BELT_TIERS.entrySet()) {
+            currentConveyorBeltInitted = entry.getKey();
+
+            CONVEYOR_BELTS_IDENTIFIERS.put(entry.getKey(), new Identifier(MOD_ID, entry.getKey() + "_conveyor_belt"));
+            CONVEYOR_BELTS.put(entry.getKey(), new ConveyorBelt(FabricBlockSettings.of(Material.METAL).strength(0.8f), false, entry.getKey()));
+
+            CONVEYOR_BELTS_BLOCK_ENTITIES.put(entry.getKey(), Registry.register(
+                    Registry.BLOCK_ENTITY_TYPE,
+                    CONVEYOR_BELTS_IDENTIFIERS.get(entry.getKey()),
+                    FabricBlockEntityTypeBuilder.create(
+                            ConveyorBeltBlockEntity::new,
+                            CONVEYOR_BELTS.get(entry.getKey())
+                    ).build(null)
+            ));
+
+            Registry.register(Registry.BLOCK, CONVEYOR_BELTS_IDENTIFIERS.get(entry.getKey()), CONVEYOR_BELTS.get(entry.getKey()));
+            Registry.register(Registry.ITEM, CONVEYOR_BELTS_IDENTIFIERS.get(entry.getKey()), new BlockItem(CONVEYOR_BELTS.get(entry.getKey()), new FabricItemSettings().group(ItemGroup.REDSTONE)));
+        }
+
 
         SLOPED_CONVEYOR_BELT_BLOCK_ENTITY = Registry.register(
                 Registry.BLOCK_ENTITY_TYPE,

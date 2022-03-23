@@ -25,6 +25,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.ConveyorBelts;
+import uk.co.cablepost.conveyorbelts.GlobalStorage;
 import uk.co.cablepost.conveyorbelts.block.ConveyorBelt;
 import uk.co.cablepost.conveyorbelts.screenHandler.ConveyorBeltScreenHandler;
 
@@ -34,7 +35,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
 
     public DefaultedList<ItemStack> items = DefaultedList.ofSize(3, ItemStack.EMPTY);
 
-    public final int transferCooldown = 30;
+    public int transferCooldown = 30;
     public int[] transferCooldownCounter = new int[size()];
     public int[] transferSidewaysOffset = new int[size()];
     public int[] slotActuallyHasItem = new int[size()];
@@ -43,7 +44,12 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
     public long[] sideTransferLatestAttempt = new long[3];
 
     public ConveyorBeltBlockEntity(BlockPos pos, BlockState state) {
-        this(pos, state, ConveyorBelts.CONVEYOR_BELT_BLOCK_ENTITY);
+        this(pos, state, GlobalStorage.getInstance().mainObject.CONVEYOR_BELTS_BLOCK_ENTITIES.get(GlobalStorage.getInstance().mainObject.currentConveyorBeltInitted));
+    }
+
+    public ConveyorBeltBlockEntity(BlockPos pos, BlockState state, String conveyorBeltType) {
+        this(pos, state, GlobalStorage.getInstance().mainObject.CONVEYOR_BELTS_BLOCK_ENTITIES.get(conveyorBeltType));
+        transferCooldown = GlobalStorage.getInstance().mainObject.BELT_TIERS.get(conveyorBeltType);
     }
 
     public ConveyorBeltBlockEntity(BlockPos pos, BlockState state, BlockEntityType blockEntityType) {

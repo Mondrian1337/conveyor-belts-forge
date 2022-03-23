@@ -42,7 +42,7 @@ public class SlopedConveyorBelt extends ConveyorBelt {
     }
 
     public SlopedConveyorBelt(Settings settings) {
-        super(settings, true);
+        super(settings, true, "leather");//todo
         this.setDefaultState(
                 this.stateManager.getDefaultState()
                         .with(ENABLED, true)
