@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "conveyorbelts:conveyor_belt"
+          "name": "conveyorbelts:leather_conveyor_belt"
         }
       ],
       "conditions": [

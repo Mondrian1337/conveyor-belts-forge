@@ -25,6 +25,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.ConveyorBelts;
+import uk.co.cablepost.conveyorbelts.GlobalStorage;
 import uk.co.cablepost.conveyorbelts.blockEntity.ConveyorBeltBlockEntity;
 
 import java.util.Objects;
@@ -38,8 +39,12 @@ public class ConveyorBelt extends BlockWithEntity {
         FACING = Properties.HORIZONTAL_FACING;
     }
 
-    public ConveyorBelt(Settings settings, boolean skipSetDefaultState) {
+    public String conveyorBeltType;
+
+    public ConveyorBelt(Settings settings, boolean skipSetDefaultState, String conveyorBeltType) {
         super(settings);
+        this.conveyorBeltType = conveyorBeltType;
+
         if(!skipSetDefaultState){
             return;
         }
@@ -69,12 +74,15 @@ public class ConveyorBelt extends BlockWithEntity {
     }
 
     public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-        return new ConveyorBeltBlockEntity(pos, state);
+        return new ConveyorBeltBlockEntity(pos, state, conveyorBeltType);
     }
 
     @Nullable
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient ? null : checkType(type, ConveyorBelts.CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntity::serverTick);
+        ConveyorBelts main = GlobalStorage.getInstance().mainObject;
+        BlockEntityType<ConveyorBeltBlockEntity> be = main.CONVEYOR_BELTS_BLOCK_ENTITIES.get(conveyorBeltType);
+        return world.isClient ? null : checkType(type, be, ConveyorBeltBlockEntity::serverTick);
+        //return world.isClient ? null : checkType(type, ConveyorBelts.CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntity::serverTick);
     }
 
     @Override
