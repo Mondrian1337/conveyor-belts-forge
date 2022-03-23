@@ -19,9 +19,6 @@ public class ConveyorBeltsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ScreenRegistry.register(ConveyorBelts.CONVEYOR_BELT_SCREEN_HANDLER, ConveyorBeltScreen::new);
-        //BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
-
-        //BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.CONVEYOR_BELT_BLOCK_ENTITY_TIER_1, ConveyorBeltBlockEntityRenderer::new);
 
         ConveyorBelts main = GlobalStorage.getInstance().mainObject;
         for (Map.Entry<String, Integer> entry : main.BELT_TIERS.entrySet()) {
