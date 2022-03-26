@@ -2,10 +2,10 @@
 	"credit": "Made with Blockbench",
 	"parent": "block/block",
 	"textures": {
-		"top": "conveyorbelts:block/conveyor_belt_top_off",
-		"side": "conveyorbelts:block/conveyor_belt_side",
-		"bottom": "conveyorbelts:block/conveyor_belt_bottom",
-		"particle": "conveyorbelts:block/conveyor_belt_top_off"
+		"top": "conveyorbelts:block/wood_conveyor_belt_top_off",
+		"side": "conveyorbelts:block/wood_conveyor_belt_side",
+		"bottom": "conveyorbelts:block/wood_conveyor_belt_bottom",
+		"particle": "conveyorbelts:block/wood_conveyor_belt_top_off"
 	},
 	"elements": [
 		{

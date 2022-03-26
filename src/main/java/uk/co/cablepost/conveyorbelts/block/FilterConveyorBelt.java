@@ -29,7 +29,7 @@ import java.util.Objects;
 
 public class FilterConveyorBelt extends ConveyorBelt {
     public FilterConveyorBelt(Settings settings) {
-        super(settings, false, "leather");//TODO
+        super(settings, false, "iron");//TODO
     }
 
     @Override

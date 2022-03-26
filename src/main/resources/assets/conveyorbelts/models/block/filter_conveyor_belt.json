@@ -3,11 +3,11 @@
 	"parent": "block/block",
 	"textures": {
 		"4": "conveyorbelts:block/black",
-		"5": "conveyorbelts:block/conveyor_belt_roof",
-		"top": "conveyorbelts:block/conveyor_belt_top",
-		"side": "conveyorbelts:block/conveyor_belt_side",
-		"bottom": "conveyorbelts:block/conveyor_belt_bottom",
-		"particle": "conveyorbelts:block/conveyor_belt_top_off"
+		"5": "conveyorbelts:block/iron_conveyor_belt_roof",
+		"top": "conveyorbelts:block/iron_conveyor_belt_top",
+		"side": "conveyorbelts:block/iron_conveyor_belt_side",
+		"bottom": "conveyorbelts:block/iron_conveyor_belt_bottom",
+		"particle": "conveyorbelts:block/iron_conveyor_belt_top_off"
 	},
 	"elements": [
 		{

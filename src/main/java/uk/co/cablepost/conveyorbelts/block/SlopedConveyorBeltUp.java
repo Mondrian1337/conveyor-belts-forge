@@ -1,0 +1,205 @@
+package uk.co.cablepost.conveyorbelts.block;
+
+import net.minecraft.block.*;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityTicker;
+import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.EnumProperty;
+import net.minecraft.state.property.Properties;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.util.shape.VoxelShapes;
+import net.minecraft.world.*;
+import org.jetbrains.annotations.Nullable;
+import uk.co.cablepost.conveyorbelts.ConveyorBelts;
+import uk.co.cablepost.conveyorbelts.blockEntity.SlopedConveyorBeltUpBlockEntity;
+
+public class SlopedConveyorBeltUp extends ConveyorBelt {
+
+    public static final EnumProperty<DoubleBlockHalf> HALF;
+
+    static {
+        HALF =  Properties.DOUBLE_BLOCK_HALF;
+    }
+
+    public SlopedConveyorBeltUp(Settings settings) {
+        super(settings, true, "iron");//todo
+        this.setDefaultState(
+                this.stateManager.getDefaultState()
+                        .with(ENABLED, true)
+                        .with(FACING, Direction.NORTH)
+                        .with(HALF, DoubleBlockHalf.LOWER)
+        );
+    }
+
+    @Override
+    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+        super.appendProperties(builder);
+
+        builder.add(
+                HALF
+        );
+    }
+
+    @Override
+    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+        return new SlopedConveyorBeltUpBlockEntity(pos, state);
+    }
+
+    @Override
+    @Nullable
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
+        return world.isClient ? null : checkType(type, ConveyorBelts.SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY, SlopedConveyorBeltUpBlockEntity::serverTick);
+    }
+
+    @Override
+    public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        return getOutlineShape2(state, state.get(FACING));
+    }
+
+    public VoxelShape getOutlineShape2(BlockState state, Direction direction) {
+        float gradientMul = 1f;
+
+        VoxelShape shape = VoxelShapes.empty();
+
+        DoubleBlockHalf doubleBlockHalf = state.get(HALF);
+
+        if(doubleBlockHalf == DoubleBlockHalf.LOWER) {
+            if (direction == Direction.NORTH) {
+                for (float i = 0.0f; i < 1.0f; i += 0.1f) {
+                    shape = VoxelShapes.union(shape, VoxelShapes.cuboid(
+                            0.0f,
+                            (1 - i) * gradientMul,
+                            i,
+                            1.0f,
+                            Math.min(((1 - i) + 0.375f) * gradientMul, 1.0f),
+                            i + 0.1f
+                    ));
+                }
+            } else if (direction == Direction.SOUTH) {
+                for (float i = 0.0f; i < 1.0f; i += 0.1f) {
+                    shape = VoxelShapes.union(shape, VoxelShapes.cuboid(
+                            0.0f,
+                            i * gradientMul,
+                            i,
+                            1.0f,
+                            Math.min((i + 0.375f) * gradientMul, 1.0f),
+                            i + 0.1f
+                    ));
+                }
+            } else if (direction == Direction.EAST) {
+                for (float i = 0.0f; i < 1.0f; i += 0.1f) {
+                    shape = VoxelShapes.union(shape, VoxelShapes.cuboid(
+                            i,
+                            i * gradientMul,
+                            0.0f,
+                            i + 0.1f,
+                            Math.min((i + 0.375f) * gradientMul, 1.0f),
+                            1.0f
+                    ));
+                }
+            } else if (direction == Direction.WEST) {
+                for (float i = 0.0f; i < 1.0f; i += 0.1f) {
+                    shape = VoxelShapes.union(shape, VoxelShapes.cuboid(
+                            i,
+                            (1 - i) * gradientMul,
+                            0.0f,
+                            i + 0.1f,
+                            Math.min(((1 - i) + 0.375f) * gradientMul, 1.0f),
+                            1.0f
+                    ));
+                }
+            }
+        }
+        else{
+            return switch (direction) {
+                case NORTH -> VoxelShapes.cuboid(0.0f, 0.0f, 0.0f, 1.0f, 0.3f, 0.3f);
+                case SOUTH -> VoxelShapes.cuboid(0.0f, 0.0f, 0.7f, 1.0f, 0.3f, 1.0f);
+                case EAST -> VoxelShapes.cuboid(0.7f, 0.0f, 0.0f, 1.0f, 0.3f, 1.0f);
+                case WEST -> VoxelShapes.cuboid(0.0f, 0.0f, 0.0f, 0.3f, 0.3f, 1.0f);
+                default -> VoxelShapes.fullCube();
+            };
+        }
+
+        return shape;
+    }
+
+    @Override
+    public BlockRenderType getRenderType(BlockState state) {
+        DoubleBlockHalf doubleBlockHalf = state.get(HALF);
+        if(doubleBlockHalf == DoubleBlockHalf.LOWER){
+            return BlockRenderType.MODEL;
+        }else{
+            return BlockRenderType.INVISIBLE;
+        }
+    }
+
+    //Yoinked from TallFlowerBlock
+
+    @Override
+    public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack itemStack) {
+        BlockPos blockPos = pos.up();
+        world.setBlockState(blockPos, TallPlantBlock.withWaterloggedState(world, blockPos, (BlockState)this.getDefaultState().with(HALF, DoubleBlockHalf.UPPER).with(FACING, state.get(FACING))), Block.NOTIFY_ALL);
+    }
+
+    @Override
+    public boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {
+        if (state.get(HALF) == DoubleBlockHalf.UPPER) {
+            BlockState blockState = world.getBlockState(pos.down());
+            return blockState.isOf(this) && blockState.get(HALF) == DoubleBlockHalf.LOWER;
+        }
+        return super.canPlaceAt(state, world, pos);
+    }
+
+    @Override
+    public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+        if (!world.isClient) {
+            if (player.isCreative()) {
+                onBreakInCreative(world, pos, state, player);
+            } else {
+                TallPlantBlock.dropStacks(state, world, pos, null, player, player.getMainHandStack());
+            }
+        }
+        super.onBreak(world, pos, state, player);
+    }
+
+    @Override
+    public void afterBreak(World world, PlayerEntity player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity, ItemStack stack) {
+        super.afterBreak(world, player, pos, Blocks.AIR.getDefaultState(), blockEntity, stack);
+    }
+
+    /**
+     * Destroys a bottom half of a tall double block (such as a plant or a door)
+     * without dropping an item when broken in creative.
+     *
+     * @see Block#onBreak(World, BlockPos, BlockState, PlayerEntity)
+     */
+    protected static void onBreakInCreative(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+        BlockPos blockPos;
+        BlockState blockState;
+        DoubleBlockHalf doubleBlockHalf = state.get(HALF);
+        if (doubleBlockHalf == DoubleBlockHalf.UPPER && (blockState = world.getBlockState(blockPos = pos.down())).isOf(state.getBlock()) && blockState.get(HALF) == DoubleBlockHalf.LOWER) {
+            BlockState blockState2 = blockState.contains(Properties.WATERLOGGED) && blockState.get(Properties.WATERLOGGED) != false ? Blocks.WATER.getDefaultState() : Blocks.AIR.getDefaultState();
+            world.setBlockState(blockPos, blockState2, Block.NOTIFY_ALL | Block.SKIP_DROPS);
+            world.syncWorldEvent(player, WorldEvents.BLOCK_BROKEN, blockPos, Block.getRawIdFromState(blockState));
+        }
+    }
+
+    @Override
+    public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos) {
+        DoubleBlockHalf doubleBlockHalf = state.get(HALF);
+        if (!(direction.getAxis() != Direction.Axis.Y || doubleBlockHalf == DoubleBlockHalf.LOWER != (direction == Direction.UP) || neighborState.isOf(this) && neighborState.get(HALF) != doubleBlockHalf)) {
+            return Blocks.AIR.getDefaultState();
+        }
+        if (doubleBlockHalf == DoubleBlockHalf.LOWER && direction == Direction.DOWN && !state.canPlaceAt(world, pos)) {
+            return Blocks.AIR.getDefaultState();
+        }
+        return super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
+    }
+}

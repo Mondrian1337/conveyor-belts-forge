@@ -1,22 +1,22 @@
 package uk.co.cablepost.conveyorbelts.blockEntityRenderer;
 
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3f;
 import uk.co.cablepost.conveyorbelts.block.ConveyorBelt;
-import uk.co.cablepost.conveyorbelts.block.SlopedConveyorBelt;
+import uk.co.cablepost.conveyorbelts.block.SlopedConveyorBeltUp;
 import uk.co.cablepost.conveyorbelts.blockEntity.ConveyorBeltBlockEntity;
 import uk.co.cablepost.conveyorbelts.blockEntity.FilterConveyorBeltBlockEntity;
-import uk.co.cablepost.conveyorbelts.blockEntity.SlopedConveyorBeltBlockEntity;
+import uk.co.cablepost.conveyorbelts.blockEntity.SlopedConveyorBeltDownBlockEntity;
+import uk.co.cablepost.conveyorbelts.blockEntity.SlopedConveyorBeltUpBlockEntity;
 
 import java.util.Objects;
 
@@ -27,6 +27,10 @@ public class ConveyorBeltBlockEntityRenderer<T extends ConveyorBeltBlockEntity> 
 
     @Override
     public void render(ConveyorBeltBlockEntity blockEntity, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
+
+        if(blockEntity instanceof SlopedConveyorBeltUpBlockEntity && blockEntity.getCachedState().get(SlopedConveyorBeltUp.HALF) == DoubleBlockHalf.UPPER){
+            return;
+        }
 
         DefaultedList<ItemStack> beltInv = blockEntity.items;
         for(int i = 0; i < blockEntity.size(); i++){
@@ -91,13 +95,11 @@ public class ConveyorBeltBlockEntityRenderer<T extends ConveyorBeltBlockEntity> 
         float height = hasDepth ? 0.31f : 0.39f;
         float itemScale = 0.7f;
 
-        if(blockEntity instanceof SlopedConveyorBeltBlockEntity){
-            if(((SlopedConveyorBeltBlockEntity)blockEntity).getCachedState().get(SlopedConveyorBelt.DOWN)){
-                height += 1f - offset;
-            }
-            else{
-                height += offset;
-            }
+        if(blockEntity instanceof SlopedConveyorBeltDownBlockEntity){
+            height += 1f - offset;
+        }
+        else if(blockEntity instanceof SlopedConveyorBeltUpBlockEntity){
+            height += offset;
         }
 
         if (facing == Direction.NORTH) {

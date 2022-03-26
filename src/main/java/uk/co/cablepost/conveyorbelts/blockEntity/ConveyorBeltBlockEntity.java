@@ -43,6 +43,8 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
     public int[] sideTransferAttempts = new int[2];
     public long[] sideTransferLatestAttempt = new long[3];
 
+    //public String beltType = "unset";
+
     public ConveyorBeltBlockEntity(BlockPos pos, BlockState state) {
         this(pos, state, GlobalStorage.getInstance().mainObject.CONVEYOR_BELTS_BLOCK_ENTITIES.get(GlobalStorage.getInstance().mainObject.currentConveyorBeltInitted));
     }
@@ -68,6 +70,8 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
         tag.putIntArray("SideTransferAttempts", sideTransferAttempts);
         tag.putLongArray("SideTransferLatestAttempt", sideTransferLatestAttempt);
 
+        //tag.putString("BeltType", beltType);
+
         //return tag;
     }
 
@@ -82,6 +86,8 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
 
         sideTransferAttempts = tag.getIntArray("SideTransferAttempts");
         sideTransferLatestAttempt = tag.getLongArray("SideTransferLatestAttempt");
+
+        //beltType = tag.getString("BeltType");
     }
 
     @Nullable
