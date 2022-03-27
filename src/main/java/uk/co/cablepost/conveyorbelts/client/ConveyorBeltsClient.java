@@ -36,15 +36,33 @@ public class ConveyorBeltsClient implements ClientModInitializer {
 
         //==== SLOPED UP ====
 
-        BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
+        //wood
+
+        //iron
+
+        BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.IRON_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
+
+        //gold
 
         //==== SLOPED DOWN ====
 
-        BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.SLOPED_CONVEYOR_BELT_DOWN_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
+        //wood
+
+        //iron
+
+        BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.IRON_SLOPED_CONVEYOR_BELT_DOWN_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
+
+        //gold
 
         //==== FILTER ====
 
-        BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.FILTER_CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
+        //wood
+
+        //iron
+
+        BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.IRON_FILTER_CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
+
+        //gold
 
         //SCREENS
         ScreenRegistry.register(ConveyorBelts.CONVEYOR_BELT_SCREEN_HANDLER, ConveyorBeltScreen::new);

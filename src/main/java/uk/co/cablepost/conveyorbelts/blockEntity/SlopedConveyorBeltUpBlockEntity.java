@@ -7,7 +7,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
-import uk.co.cablepost.conveyorbelts.ConveyorBelts;
 import uk.co.cablepost.conveyorbelts.block.ConveyorBelt;
 import uk.co.cablepost.conveyorbelts.block.SlopedConveyorBeltUp;
 
@@ -17,28 +16,8 @@ public class SlopedConveyorBeltUpBlockEntity extends ConveyorBeltBlockEntity {
 
     public Boolean copiedItemsFromBelowIfTop = false;
 
-    public SlopedConveyorBeltUpBlockEntity(BlockPos pos, BlockState state) {
-        super(pos, state, ConveyorBelts.SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY);
-    }
-
     public SlopedConveyorBeltUpBlockEntity(BlockPos pos, BlockState state, BlockEntityType blockEntityType) {
         super(pos, state, blockEntityType);
-    }
-
-    @Override
-    public void writeNbt(NbtCompound tag) {
-        super.writeNbt(tag);
-
-        tag.putBoolean("CopiedItemsFromBelowIfTop", copiedItemsFromBelowIfTop);
-
-        //return tag;
-    }
-
-    @Override
-    public void readNbt(NbtCompound tag) {
-        super.readNbt(tag);
-
-        copiedItemsFromBelowIfTop = tag.getBoolean("CopiedItemsFromBelowIfTop");
     }
 
     public static void serverTick(World world, BlockPos pos, BlockState state, SlopedConveyorBeltUpBlockEntity blockEntity) {

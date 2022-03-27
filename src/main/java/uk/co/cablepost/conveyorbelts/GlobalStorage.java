@@ -3,7 +3,11 @@ package uk.co.cablepost.conveyorbelts;
 public class GlobalStorage {
     private static GlobalStorage INSTANCE;
 
-    public ConveyorBelts mainObject;
+    //=== GLOBAL VARS ===
+
+    public String globalString1;
+
+    //===================
 
     private GlobalStorage() {
     }

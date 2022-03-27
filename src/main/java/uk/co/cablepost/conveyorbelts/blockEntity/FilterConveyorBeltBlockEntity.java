@@ -1,6 +1,7 @@
 package uk.co.cablepost.conveyorbelts.blockEntity;
 
 import net.minecraft.block.BlockState;
+import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -24,8 +25,8 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
 
     public int lastRoundRobinOutDir = 0;
 
-    public FilterConveyorBeltBlockEntity(BlockPos pos, BlockState state) {
-        super(pos, state, ConveyorBelts.FILTER_CONVEYOR_BELT_BLOCK_ENTITY);
+    public FilterConveyorBeltBlockEntity(BlockPos pos, BlockState state, BlockEntityType blockEntityType) {
+        super(pos, state, blockEntityType);
         items = DefaultedList.ofSize(6, ItemStack.EMPTY);
         slotActuallyHasItem = new int[size()];
 

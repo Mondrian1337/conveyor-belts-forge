@@ -26,12 +26,6 @@ public class SlopedConveyorBeltDown extends SlopedConveyorBeltUp {
 
     @Override
     public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-        return new SlopedConveyorBeltDownBlockEntity(pos, state);
-    }
-
-    @Override
-    @Nullable
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient ? null : checkType(type, ConveyorBelts.SLOPED_CONVEYOR_BELT_DOWN_BLOCK_ENTITY, SlopedConveyorBeltDownBlockEntity::serverTick);
+        return null;
     }
 }

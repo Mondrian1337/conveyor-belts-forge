@@ -34,13 +34,7 @@ public class FilterConveyorBelt extends ConveyorBelt {
 
     @Override
     public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-        return new FilterConveyorBeltBlockEntity(pos, state);
-    }
-
-    @Override
-    @Nullable
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient ? null : checkType(type, ConveyorBelts.FILTER_CONVEYOR_BELT_BLOCK_ENTITY, FilterConveyorBeltBlockEntity::serverTick);
+        return null;
     }
 
     @Override
