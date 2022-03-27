@@ -17,16 +17,37 @@ import java.util.Map;
 public class ConveyorBeltsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        ScreenRegistry.register(ConveyorBelts.CONVEYOR_BELT_SCREEN_HANDLER, ConveyorBeltScreen::new);
 
-        ConveyorBelts main = GlobalStorage.getInstance().mainObject;
-        for (Map.Entry<String, Integer> entry : main.BELT_TIERS.entrySet()) {
-            BlockEntityRendererRegistry.INSTANCE.register(main.CONVEYOR_BELTS_BLOCK_ENTITIES.get(entry.getKey()), ConveyorBeltBlockEntityRenderer::new);
-        }
+        //BLOCK ENTITY RENDERERS
+
+        //==== REGULAR ====
+
+        //wood
+
+        BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.WOOD_CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
+
+        //iron
+
+        BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.IRON_CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
+
+        //gold
+
+        BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.GOLD_CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
+
+        //==== SLOPED UP ====
 
         BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
 
-        ScreenRegistry.register(ConveyorBelts.FILTER_CONVEYOR_BELT_SCREEN_HANDLER, FilterConveyorBeltScreen::new);
+        //==== SLOPED DOWN ====
+
+        BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.SLOPED_CONVEYOR_BELT_DOWN_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
+
+        //==== FILTER ====
+
         BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.FILTER_CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
+
+        //SCREENS
+        ScreenRegistry.register(ConveyorBelts.CONVEYOR_BELT_SCREEN_HANDLER, ConveyorBeltScreen::new);
+        ScreenRegistry.register(ConveyorBelts.FILTER_CONVEYOR_BELT_SCREEN_HANDLER, FilterConveyorBeltScreen::new);
     }
 }

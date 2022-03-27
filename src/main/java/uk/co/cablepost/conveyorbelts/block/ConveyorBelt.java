@@ -38,12 +38,8 @@ public class ConveyorBelt extends BlockWithEntity {
         ENABLED = Properties.ENABLED;
         FACING = Properties.HORIZONTAL_FACING;
     }
-
-    public String conveyorBeltType;
-
-    public ConveyorBelt(Settings settings, boolean skipSetDefaultState, String conveyorBeltType) {
+    public ConveyorBelt(Settings settings, boolean skipSetDefaultState) {
         super(settings);
-        this.conveyorBeltType = conveyorBeltType;
 
         if(!skipSetDefaultState){
             return;
@@ -71,18 +67,6 @@ public class ConveyorBelt extends BlockWithEntity {
                 .with(ENABLED, !ctx.getWorld().isReceivingRedstonePower(ctx.getBlockPos()))
                 .with(FACING, facing)
         ;
-    }
-
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-        return new ConveyorBeltBlockEntity(pos, state, conveyorBeltType);
-    }
-
-    @Nullable
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        ConveyorBelts main = GlobalStorage.getInstance().mainObject;
-        BlockEntityType<ConveyorBeltBlockEntity> be = main.CONVEYOR_BELTS_BLOCK_ENTITIES.get(conveyorBeltType);
-        return world.isClient ? null : checkType(type, be, ConveyorBeltBlockEntity::serverTick);
-        //return world.isClient ? null : checkType(type, ConveyorBelts.CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntity::serverTick);
     }
 
     @Override
@@ -150,5 +134,11 @@ public class ConveyorBelt extends BlockWithEntity {
         if (bl != state.get(ENABLED)) {
             world.setBlockState(pos, state.with(ENABLED, bl), 2);
         }
+    }
+
+    @Nullable
+    @Override
+    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+        return null;
     }
 }

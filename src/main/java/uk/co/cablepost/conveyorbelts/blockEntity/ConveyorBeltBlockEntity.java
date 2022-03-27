@@ -24,8 +24,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
-import uk.co.cablepost.conveyorbelts.ConveyorBelts;
-import uk.co.cablepost.conveyorbelts.GlobalStorage;
 import uk.co.cablepost.conveyorbelts.block.ConveyorBelt;
 import uk.co.cablepost.conveyorbelts.screenHandler.ConveyorBeltScreenHandler;
 
@@ -43,17 +41,6 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
     public int[] sideTransferAttempts = new int[2];
     public long[] sideTransferLatestAttempt = new long[3];
 
-    //public String beltType = "unset";
-
-    public ConveyorBeltBlockEntity(BlockPos pos, BlockState state) {
-        this(pos, state, GlobalStorage.getInstance().mainObject.CONVEYOR_BELTS_BLOCK_ENTITIES.get(GlobalStorage.getInstance().mainObject.currentConveyorBeltInitted));
-    }
-
-    public ConveyorBeltBlockEntity(BlockPos pos, BlockState state, String conveyorBeltType) {
-        this(pos, state, GlobalStorage.getInstance().mainObject.CONVEYOR_BELTS_BLOCK_ENTITIES.get(conveyorBeltType));
-        transferCooldown = GlobalStorage.getInstance().mainObject.BELT_TIERS.get(conveyorBeltType);
-    }
-
     public ConveyorBeltBlockEntity(BlockPos pos, BlockState state, BlockEntityType blockEntityType) {
         super(blockEntityType, pos, state);
     }
@@ -70,8 +57,6 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
         tag.putIntArray("SideTransferAttempts", sideTransferAttempts);
         tag.putLongArray("SideTransferLatestAttempt", sideTransferLatestAttempt);
 
-        //tag.putString("BeltType", beltType);
-
         //return tag;
     }
 
@@ -86,8 +71,6 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
 
         sideTransferAttempts = tag.getIntArray("SideTransferAttempts");
         sideTransferLatestAttempt = tag.getLongArray("SideTransferLatestAttempt");
-
-        //beltType = tag.getString("BeltType");
     }
 
     @Nullable

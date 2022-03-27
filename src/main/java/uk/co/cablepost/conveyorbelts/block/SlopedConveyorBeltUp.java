@@ -29,7 +29,7 @@ public class SlopedConveyorBeltUp extends ConveyorBelt {
     }
 
     public SlopedConveyorBeltUp(Settings settings) {
-        super(settings, true, "iron");//todo
+        super(settings, true);
         this.setDefaultState(
                 this.stateManager.getDefaultState()
                         .with(ENABLED, true)
