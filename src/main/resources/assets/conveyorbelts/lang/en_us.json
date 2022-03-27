@@ -1,0 +1,11 @@
+{
+  "block.conveyorbelts.wood_conveyor_belt": "Wood Conveyor Belt",
+  "block.conveyorbelts.iron_conveyor_belt": "Iron Conveyor Belt",
+  "block.conveyorbelts.gold_conveyor_belt": "Gold Conveyor Belt",
+  "block.conveyorbelts.wood_sloped_conveyor_belt_up": "Upward Wood Conveyor Belt",
+  "block.conveyorbelts.iron_sloped_conveyor_belt_up": "Upward Iron Conveyor Belt",
+  "block.conveyorbelts.gold_sloped_conveyor_belt_up": "Upward Gold Conveyor Belt",
+  "block.conveyorbelts.wood_filter_conveyor_belt": "Wood Conveyor Belt Filter",
+  "block.conveyorbelts.iron_filter_conveyor_belt": "Iron Conveyor Belt Filter",
+  "block.conveyorbelts.gold_filter_conveyor_belt": "Gold Conveyor Belt Filter"
+}

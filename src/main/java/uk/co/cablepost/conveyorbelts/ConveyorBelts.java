@@ -54,6 +54,10 @@ public class ConveyorBelts implements ModInitializer {
 
     //wood
 
+    public WoodSlopedConveyorBeltUp WOOD_SLOPED_CONVEYOR_BELT_UP = new WoodSlopedConveyorBeltUp(FabricBlockSettings.of(Material.WOOD).strength(0.8f));
+    public static final Identifier WOOD_SLOPED_CONVEYOR_BELT_UP_IDENTIFIER = new Identifier(MOD_ID, "wood_sloped_conveyor_belt_up");
+    public static BlockEntityType<WoodSlopedConveyorBeltUpBlockEntity> WOOD_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY;
+
     //iron
 
     public IronSlopedConveyorBeltUp IRON_SLOPED_CONVEYOR_BELT_UP = new IronSlopedConveyorBeltUp(FabricBlockSettings.of(Material.METAL).strength(0.8f));
@@ -61,6 +65,10 @@ public class ConveyorBelts implements ModInitializer {
     public static BlockEntityType<IronSlopedConveyorBeltUpBlockEntity> IRON_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY;
 
     //gold
+
+    public GoldSlopedConveyorBeltUp GOLD_SLOPED_CONVEYOR_BELT_UP = new GoldSlopedConveyorBeltUp(FabricBlockSettings.of(Material.METAL).strength(0.8f));
+    public static final Identifier GOLD_SLOPED_CONVEYOR_BELT_UP_IDENTIFIER = new Identifier(MOD_ID, "gold_sloped_conveyor_belt_up");
+    public static BlockEntityType<GoldSlopedConveyorBeltUpBlockEntity> GOLD_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY;
 
     //==== SLOPED DOWN ====
 
@@ -78,6 +86,10 @@ public class ConveyorBelts implements ModInitializer {
 
     //wood
 
+    public WoodFilterConveyorBelt WOOD_FILTER_CONVEYOR_BELT = new WoodFilterConveyorBelt(FabricBlockSettings.of(Material.WOOD).strength(0.8f));
+    public static final Identifier WOOD_FILTER_CONVEYOR_BELT_IDENTIFIER = new Identifier(MOD_ID, "wood_filter_conveyor_belt");
+    public static BlockEntityType<WoodFilterConveyorBeltBlockEntity> WOOD_FILTER_CONVEYOR_BELT_BLOCK_ENTITY;
+
     //iron
 
     public IronFilterConveyorBelt IRON_FILTER_CONVEYOR_BELT = new IronFilterConveyorBelt(FabricBlockSettings.of(Material.METAL).strength(0.8f));
@@ -85,6 +97,10 @@ public class ConveyorBelts implements ModInitializer {
     public static BlockEntityType<IronFilterConveyorBeltBlockEntity> IRON_FILTER_CONVEYOR_BELT_BLOCK_ENTITY;
 
     //gold
+
+    public GoldFilterConveyorBelt GOLD_FILTER_CONVEYOR_BELT = new GoldFilterConveyorBelt(FabricBlockSettings.of(Material.METAL).strength(0.8f));
+    public static final Identifier GOLD_FILTER_CONVEYOR_BELT_IDENTIFIER = new Identifier(MOD_ID, "gold_filter_conveyor_belt");
+    public static BlockEntityType<GoldFilterConveyorBeltBlockEntity> GOLD_FILTER_CONVEYOR_BELT_BLOCK_ENTITY;
 
     //BELT SCREENS
     public static final ScreenHandlerType<ConveyorBeltScreenHandler> CONVEYOR_BELT_SCREEN_HANDLER = ScreenHandlerRegistry.registerSimple(new Identifier(MOD_ID, "conveyor_belt_screen"), ConveyorBeltScreenHandler::new);
@@ -142,6 +158,17 @@ public class ConveyorBelts implements ModInitializer {
 
         //wood
 
+        WOOD_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY = Registry.register(
+                Registry.BLOCK_ENTITY_TYPE,
+                WOOD_SLOPED_CONVEYOR_BELT_UP_IDENTIFIER,
+                FabricBlockEntityTypeBuilder.create(
+                        WoodSlopedConveyorBeltUpBlockEntity::new,
+                        WOOD_SLOPED_CONVEYOR_BELT_UP
+                ).build(null)
+        );
+        Registry.register(Registry.BLOCK, WOOD_SLOPED_CONVEYOR_BELT_UP_IDENTIFIER, WOOD_SLOPED_CONVEYOR_BELT_UP);
+        Registry.register(Registry.ITEM, WOOD_SLOPED_CONVEYOR_BELT_UP_IDENTIFIER, new BlockItem(WOOD_SLOPED_CONVEYOR_BELT_UP, new FabricItemSettings().group(ItemGroup.REDSTONE)));
+
         //iron
 
         IRON_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY = Registry.register(
@@ -157,9 +184,22 @@ public class ConveyorBelts implements ModInitializer {
 
         //gold
 
+        GOLD_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY = Registry.register(
+                Registry.BLOCK_ENTITY_TYPE,
+                GOLD_SLOPED_CONVEYOR_BELT_UP_IDENTIFIER,
+                FabricBlockEntityTypeBuilder.create(
+                        GoldSlopedConveyorBeltUpBlockEntity::new,
+                        GOLD_SLOPED_CONVEYOR_BELT_UP
+                ).build(null)
+        );
+        Registry.register(Registry.BLOCK, GOLD_SLOPED_CONVEYOR_BELT_UP_IDENTIFIER, GOLD_SLOPED_CONVEYOR_BELT_UP);
+        Registry.register(Registry.ITEM, GOLD_SLOPED_CONVEYOR_BELT_UP_IDENTIFIER, new BlockItem(GOLD_SLOPED_CONVEYOR_BELT_UP, new FabricItemSettings().group(ItemGroup.REDSTONE)));
+
         //==== SLOPED DOWN ====
 
         //wood
+
+        //TODO
 
         //iron
 
@@ -176,9 +216,22 @@ public class ConveyorBelts implements ModInitializer {
 
         //gold
 
+        //TODO
+
         //==== FILTER ====
 
         //wood
+
+        WOOD_FILTER_CONVEYOR_BELT_BLOCK_ENTITY = Registry.register(
+                Registry.BLOCK_ENTITY_TYPE,
+                WOOD_FILTER_CONVEYOR_BELT_IDENTIFIER,
+                FabricBlockEntityTypeBuilder.create(
+                        WoodFilterConveyorBeltBlockEntity::new,
+                        WOOD_FILTER_CONVEYOR_BELT
+                ).build(null)
+        );
+        Registry.register(Registry.BLOCK, WOOD_FILTER_CONVEYOR_BELT_IDENTIFIER, WOOD_FILTER_CONVEYOR_BELT);
+        Registry.register(Registry.ITEM, WOOD_FILTER_CONVEYOR_BELT_IDENTIFIER, new BlockItem(WOOD_FILTER_CONVEYOR_BELT, new FabricItemSettings().group(ItemGroup.REDSTONE)));
 
         //iron
 
@@ -194,5 +247,16 @@ public class ConveyorBelts implements ModInitializer {
         Registry.register(Registry.ITEM, IRON_FILTER_CONVEYOR_BELT_IDENTIFIER, new BlockItem(IRON_FILTER_CONVEYOR_BELT, new FabricItemSettings().group(ItemGroup.REDSTONE)));
 
         //gold
+
+        GOLD_FILTER_CONVEYOR_BELT_BLOCK_ENTITY = Registry.register(
+                Registry.BLOCK_ENTITY_TYPE,
+                GOLD_FILTER_CONVEYOR_BELT_IDENTIFIER,
+                FabricBlockEntityTypeBuilder.create(
+                        GoldFilterConveyorBeltBlockEntity::new,
+                        GOLD_FILTER_CONVEYOR_BELT
+                ).build(null)
+        );
+        Registry.register(Registry.BLOCK, GOLD_FILTER_CONVEYOR_BELT_IDENTIFIER, GOLD_FILTER_CONVEYOR_BELT);
+        Registry.register(Registry.ITEM, GOLD_FILTER_CONVEYOR_BELT_IDENTIFIER, new BlockItem(GOLD_FILTER_CONVEYOR_BELT, new FabricItemSettings().group(ItemGroup.REDSTONE)));
     }
 }

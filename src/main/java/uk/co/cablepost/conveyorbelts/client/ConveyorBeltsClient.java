@@ -23,46 +23,46 @@ public class ConveyorBeltsClient implements ClientModInitializer {
         //==== REGULAR ====
 
         //wood
-
         BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.WOOD_CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
 
         //iron
-
         BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.IRON_CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
 
         //gold
-
         BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.GOLD_CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
 
         //==== SLOPED UP ====
 
         //wood
+        BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.WOOD_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
 
         //iron
-
         BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.IRON_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
 
         //gold
+        BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.GOLD_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
 
         //==== SLOPED DOWN ====
 
         //wood
+        //TODO
 
         //iron
-
         BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.IRON_SLOPED_CONVEYOR_BELT_DOWN_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
 
         //gold
+        //TODO
 
         //==== FILTER ====
 
         //wood
+        BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.WOOD_FILTER_CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
 
         //iron
-
         BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.IRON_FILTER_CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
 
         //gold
+        BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.GOLD_FILTER_CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
 
         //SCREENS
         ScreenRegistry.register(ConveyorBelts.CONVEYOR_BELT_SCREEN_HANDLER, ConveyorBeltScreen::new);
