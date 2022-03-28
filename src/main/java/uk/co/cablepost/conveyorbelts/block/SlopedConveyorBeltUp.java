@@ -56,51 +56,53 @@ public class SlopedConveyorBeltUp extends ConveyorBelt {
     public VoxelShape getOutlineShape2(BlockState state, Direction direction) {
         float gradientMul = 1f;
 
+        float step = 0.2f;
+
         VoxelShape shape = VoxelShapes.empty();
 
         DoubleBlockHalf doubleBlockHalf = state.get(HALF);
 
         if(doubleBlockHalf == DoubleBlockHalf.LOWER) {
             if (direction == Direction.NORTH) {
-                for (float i = 0.0f; i < 1.0f; i += 0.1f) {
+                for (float i = 0.0f; i < 1.0f; i += step) {
                     shape = VoxelShapes.union(shape, VoxelShapes.cuboid(
                             0.0f,
-                            (1 - i) * gradientMul,
+                            Math.max(0.0f, (1 - i) * gradientMul - 0.1f),
                             i,
                             1.0f,
                             Math.min(((1 - i) + 0.375f) * gradientMul, 1.0f),
-                            i + 0.1f
+                            i + step
                     ));
                 }
             } else if (direction == Direction.SOUTH) {
-                for (float i = 0.0f; i < 1.0f; i += 0.1f) {
+                for (float i = 0.0f; i < 1.0f; i += step) {
                     shape = VoxelShapes.union(shape, VoxelShapes.cuboid(
                             0.0f,
                             i * gradientMul,
                             i,
                             1.0f,
-                            Math.min((i + 0.375f) * gradientMul, 1.0f),
-                            i + 0.1f
+                            Math.min((i + 0.375f + 0.1f) * gradientMul, 1.0f),
+                            i + step
                     ));
                 }
             } else if (direction == Direction.EAST) {
-                for (float i = 0.0f; i < 1.0f; i += 0.1f) {
+                for (float i = 0.0f; i < 1.0f; i += step) {
                     shape = VoxelShapes.union(shape, VoxelShapes.cuboid(
                             i,
                             i * gradientMul,
                             0.0f,
-                            i + 0.1f,
-                            Math.min((i + 0.375f) * gradientMul, 1.0f),
+                            i + step,
+                            Math.min((i + 0.375f + 0.1f) * gradientMul, 1.0f),
                             1.0f
                     ));
                 }
             } else if (direction == Direction.WEST) {
-                for (float i = 0.0f; i < 1.0f; i += 0.1f) {
+                for (float i = 0.0f; i < 1.0f; i += step) {
                     shape = VoxelShapes.union(shape, VoxelShapes.cuboid(
                             i,
-                            (1 - i) * gradientMul,
+                            Math.max(0.0f, (1 - i) * gradientMul - 0.1f),
                             0.0f,
-                            i + 0.1f,
+                            i + step,
                             Math.min(((1 - i) + 0.375f) * gradientMul, 1.0f),
                             1.0f
                     ));

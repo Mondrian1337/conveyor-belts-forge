@@ -37,7 +37,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
 
     public int transferCooldown = 30;
     public int[] transferCooldownCounter = new int[size()];
-    public int[] transferCooldownCounterLastTick = new int[size()];
+    public int[] transferCooldownCounterLastTick = new int[10];
     public int[] transferSidewaysOffset = new int[size()];
     public int[] slotActuallyHasItem = new int[size()];
 
@@ -362,12 +362,15 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
         int[] slotActuallyHasItemBefore = slotActuallyHasItem.clone();
 
         Boolean needToUpdate = false;
-        for(int i = 0; i < size(); i++){
+        for(int i = 0; i < Math.min(slotActuallyHasItem.length, 4); i++){
             slotActuallyHasItem[i] = getStack(i).isEmpty() ? slotActuallyHasItem[i] - 1 : 2;
             if(slotActuallyHasItem[i] < 0){
                 slotActuallyHasItem[i] = 0;
             }
-            if(slotActuallyHasItem[i] != slotActuallyHasItemBefore[i] || transferCooldownCounter[i] != transferCooldownCounterLastTick[i]){
+            if(
+                    slotActuallyHasItem[i] != slotActuallyHasItemBefore[i] ||
+                    transferCooldownCounter[i] != transferCooldownCounterLastTick[i]
+            ){
                 needToUpdate = true;
             }
         }
@@ -381,8 +384,6 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
 
     @Override
     public void markDirty() {
-        //updateSlotActuallyEmptyHack();
-
         super.markDirty();
 
         if (this.hasWorld() && !this.getWorld().isClient()) {

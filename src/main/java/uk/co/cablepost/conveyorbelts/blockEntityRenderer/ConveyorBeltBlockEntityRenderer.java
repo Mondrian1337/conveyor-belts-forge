@@ -33,7 +33,7 @@ public class ConveyorBeltBlockEntityRenderer<T extends ConveyorBeltBlockEntity> 
         }
 
         DefaultedList<ItemStack> beltInv = blockEntity.items;
-        for(int i = 0; i < blockEntity.size(); i++){
+        for(int i = 0; i < blockEntity.slotActuallyHasItem.length; i++){
             if(blockEntity.slotActuallyHasItem[i] == 0){
                 beltInv.set(i, ItemStack.EMPTY);
             }
