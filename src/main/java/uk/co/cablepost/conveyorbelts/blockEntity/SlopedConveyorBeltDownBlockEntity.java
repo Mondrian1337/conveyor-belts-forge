@@ -31,9 +31,7 @@ public class SlopedConveyorBeltDownBlockEntity extends SlopedConveyorBeltUpBlock
         }
 
         if(!state.get(ConveyorBelt.ENABLED) || top){
-            if(top){
-                blockEntity.updateSlotActuallyEmptyHack();
-            }
+            blockEntity.updateSlotActuallyEmptyHack();
             return;
         }
 

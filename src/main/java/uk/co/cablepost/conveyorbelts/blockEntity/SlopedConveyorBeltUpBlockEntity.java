@@ -30,9 +30,7 @@ public class SlopedConveyorBeltUpBlockEntity extends ConveyorBeltBlockEntity {
         }
 
         if(!state.get(ConveyorBelt.ENABLED) || top){
-            if(top){
-                blockEntity.updateSlotActuallyEmptyHack();
-            }
+            blockEntity.updateSlotActuallyEmptyHack();
             return;
         }
 
@@ -74,8 +72,11 @@ public class SlopedConveyorBeltUpBlockEntity extends ConveyorBeltBlockEntity {
         return moveToNextBelt(direction, fromSlot, conveyorBlockEntityInfront);
     }
 
+    /*
+    //Commented out so hoppers still can, will change logic in sending belt instead
     @Override
     public boolean canMoveHereFromSide(World world, int sideIndex){
         return false;
     }
+     */
 }

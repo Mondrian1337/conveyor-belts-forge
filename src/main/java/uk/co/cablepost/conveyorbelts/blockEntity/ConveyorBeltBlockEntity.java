@@ -4,6 +4,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventories;
@@ -25,6 +26,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.block.ConveyorBelt;
+import uk.co.cablepost.conveyorbelts.block.SlopedConveyorBeltUp;
 import uk.co.cablepost.conveyorbelts.screenHandler.ConveyorBeltScreenHandler;
 
 import java.util.Objects;
@@ -137,6 +139,14 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
 
         Direction directionOfBeltInfront = conveyorBlockEntityInfront.world.getBlockState(conveyorBlockEntityInfront.pos).get(ConveyorBelt.FACING);
 
+        if(
+                conveyorBlockEntityInfront instanceof SlopedConveyorBeltDownBlockEntity &&
+                directionOfBeltInfront == direction &&
+                conveyorBlockEntityInfront.getCachedState().get(SlopedConveyorBeltUp.HALF) == DoubleBlockHalf.LOWER
+        ){
+            return false;
+        }
+
         if(directionOfBeltInfront.getOpposite() == direction){
             //belts are facing towards each-over, item can move
             return false;
@@ -196,8 +206,13 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
         return true;
     }
 
-    public boolean moveToNextBelt(Direction direction, int fromSlot){
+    public final boolean moveToNextBelt(Direction direction, int fromSlot){
         ConveyorBeltBlockEntity conveyorBlockEntityInfront = getConveyorBlockEntityAt(world, pos.offset(direction));
+
+        if(conveyorBlockEntityInfront instanceof SlopedConveyorBeltUpBlockEntity && direction != conveyorBlockEntityInfront.getCachedState().get(ConveyorBelt.FACING)){
+            return false;
+        }
+
         return moveToNextBelt(direction, fromSlot, conveyorBlockEntityInfront);
     }
 
@@ -219,6 +234,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
 
     public static void serverTick(World world, BlockPos pos, BlockState state, ConveyorBeltBlockEntity blockEntity) {
         if(!state.get(ConveyorBelt.ENABLED)){
+            blockEntity.updateSlotActuallyEmptyHack();
             return;
         }
 

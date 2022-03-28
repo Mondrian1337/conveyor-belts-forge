@@ -45,13 +45,13 @@ public class ConveyorBeltsClient implements ClientModInitializer {
         //==== SLOPED DOWN ====
 
         //wood
-        //TODO
+        BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.WOOD_SLOPED_CONVEYOR_BELT_DOWN_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
 
         //iron
         BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.IRON_SLOPED_CONVEYOR_BELT_DOWN_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
 
         //gold
-        //TODO
+        BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.GOLD_SLOPED_CONVEYOR_BELT_DOWN_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
 
         //==== FILTER ====
 

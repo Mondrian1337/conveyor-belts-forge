@@ -117,7 +117,7 @@ public class SlopedConveyorBeltUp extends ConveyorBelt {
             };
         }
 
-        return shape;
+        return shape.simplify();
     }
 
     @Override
