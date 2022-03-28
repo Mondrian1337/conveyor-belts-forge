@@ -25,8 +25,8 @@ public class ConveyorBelts implements ModInitializer {
 
     //BELT TRANSFER COOL DOWNS
     public static final int WOOD_TRANSFER_COOLDOWN = 30;
-    public static final int IRON_TRANSFER_COOLDOWN = 15;
-    public static final int GOLD_TRANSFER_COOLDOWN = 7;
+    public static final int IRON_TRANSFER_COOLDOWN = 7;
+    public static final int GOLD_TRANSFER_COOLDOWN = 4;
 
     //BELT BLOCKS
 
@@ -212,7 +212,7 @@ public class ConveyorBelts implements ModInitializer {
                 ).build(null)
         );
         Registry.register(Registry.BLOCK, IRON_SLOPED_CONVEYOR_BELT_DOWN_IDENTIFIER, IRON_SLOPED_CONVEYOR_BELT_DOWN);
-        //Registry.register(Registry.ITEM, IRON_SLOPED_CONVEYOR_BELT_DOWN_IDENTIFIER, new BlockItem(IRON_SLOPED_CONVEYOR_BELT_DOWN, new FabricItemSettings().group(ItemGroup.REDSTONE)));//TODO - uncomment when sync between server and client renderer fixed
+        Registry.register(Registry.ITEM, IRON_SLOPED_CONVEYOR_BELT_DOWN_IDENTIFIER, new BlockItem(IRON_SLOPED_CONVEYOR_BELT_DOWN, new FabricItemSettings().group(ItemGroup.REDSTONE)));
 
         //gold
 

@@ -12,6 +12,13 @@
       "conditions": [
         {
           "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "conveyorbelts:wood_sloped_conveyor_belt_up",
+          "properties": {
+            "half": "lower"
+          }
         }
       ]
     }

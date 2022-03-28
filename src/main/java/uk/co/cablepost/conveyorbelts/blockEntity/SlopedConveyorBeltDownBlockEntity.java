@@ -23,9 +23,18 @@ public class SlopedConveyorBeltDownBlockEntity extends SlopedConveyorBeltUpBlock
 
     public static void serverTick(World world, BlockPos pos, BlockState state, SlopedConveyorBeltDownBlockEntity blockEntity) {
 
-        if(!blockEntity.copiedItemsFromBelowIfTop && state.get(SlopedConveyorBeltUp.HALF) == DoubleBlockHalf.UPPER) {
+        boolean top = state.get(SlopedConveyorBeltUp.HALF) == DoubleBlockHalf.UPPER;
+
+        if(!blockEntity.copiedItemsFromBelowIfTop && top) {
             blockEntity.items = ((SlopedConveyorBeltDownBlockEntity) Objects.requireNonNull(world.getBlockEntity(pos.add(0, -1, 0)))).items;
             blockEntity.copiedItemsFromBelowIfTop = true;
+        }
+
+        if(!state.get(ConveyorBelt.ENABLED) || top){
+            if(top){
+                blockEntity.updateSlotActuallyEmptyHack();
+            }
+            return;
         }
 
         for(int i = 0; i < 3; i++) {
@@ -35,10 +44,7 @@ public class SlopedConveyorBeltDownBlockEntity extends SlopedConveyorBeltUpBlock
                 continue;
             }
 
-            if(state.get(ConveyorBelt.ENABLED)){
-                //if belt is enabled, update cool-downs
-                blockEntity.updateCooldowns(i);
-            }
+            blockEntity.updateCooldowns(i);
 
             //if cool-down has run down, meaning item can goto next slot
             if (blockEntity.transferCooldownCounter[i] <= 0) {

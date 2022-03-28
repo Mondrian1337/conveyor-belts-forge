@@ -35,6 +35,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
 
     public int transferCooldown = 30;
     public int[] transferCooldownCounter = new int[size()];
+    public int[] transferCooldownCounterLastTick = new int[size()];
     public int[] transferSidewaysOffset = new int[size()];
     public int[] slotActuallyHasItem = new int[size()];
 
@@ -47,7 +48,6 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
 
     @Override
     public void writeNbt(NbtCompound tag) {
-        super.writeNbt(tag);
 
         Inventories.writeNbt(tag, items);
         tag.putIntArray("TransferCooldownCounter", transferCooldownCounter);
@@ -56,6 +56,8 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
 
         tag.putIntArray("SideTransferAttempts", sideTransferAttempts);
         tag.putLongArray("SideTransferLatestAttempt", sideTransferLatestAttempt);
+
+        super.writeNbt(tag);
 
         //return tag;
     }
@@ -216,6 +218,10 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
     }
 
     public static void serverTick(World world, BlockPos pos, BlockState state, ConveyorBeltBlockEntity blockEntity) {
+        if(!state.get(ConveyorBelt.ENABLED)){
+            return;
+        }
+
         for(int i = 0; i < 3; i++) {
             if(blockEntity.getStack(i).isEmpty()){
                 //if empty slot, reset cool-downs
@@ -223,10 +229,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
                 continue;
             }
 
-            if(state.get(ConveyorBelt.ENABLED)){
-                //if belt is enabled, update cool-downs
-                blockEntity.updateCooldowns(i);
-            }
+            blockEntity.updateCooldowns(i);
 
             //if cool-down has run down, meaning item can goto next slot
             if (blockEntity.transferCooldownCounter[i] <= 0) {
@@ -340,12 +343,24 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
     }
 
     public void updateSlotActuallyEmptyHack(){
+        int[] slotActuallyHasItemBefore = slotActuallyHasItem.clone();
+
+        Boolean needToUpdate = false;
         for(int i = 0; i < size(); i++){
             slotActuallyHasItem[i] = getStack(i).isEmpty() ? slotActuallyHasItem[i] - 1 : 2;
             if(slotActuallyHasItem[i] < 0){
                 slotActuallyHasItem[i] = 0;
             }
+            if(slotActuallyHasItem[i] != slotActuallyHasItemBefore[i] || transferCooldownCounter[i] != transferCooldownCounterLastTick[i]){
+                needToUpdate = true;
+            }
         }
+
+        if(needToUpdate){
+            markDirty();
+        }
+
+        transferCooldownCounterLastTick = transferCooldownCounter.clone();
     }
 
     @Override

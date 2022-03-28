@@ -63,6 +63,10 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
     }
 
     public static void serverTick(World world, BlockPos pos, BlockState state, FilterConveyorBeltBlockEntity blockEntity) {
+        if(!state.get(ConveyorBelt.ENABLED)){
+            return;
+        }
+
         for(int i = 0; i < 4; i++) {
             if (blockEntity.getStack(i).isEmpty()) {
                 //if empty slot, reset cool-downs
@@ -70,10 +74,7 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
                 continue;
             }
 
-            if (state.get(ConveyorBelt.ENABLED)) {
-                //if belt is enabled, update cool-downs
-                blockEntity.updateCooldowns(i);
-            }
+            blockEntity.updateCooldowns(i);
 
             if (blockEntity.transferCooldownCounter[i] <= 0) {
                 blockEntity.transferCooldownCounter[i] = 0;

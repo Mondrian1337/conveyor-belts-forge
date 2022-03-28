@@ -3,7 +3,7 @@
   "id": "conveyor-belts",
   "version": "${version}",
   "name": "Conveyor Belts",
-  "description": "Mod that adds configurable Conveyor Belts",
+  "description": "Mod that adds Conveyor Belts",
   "authors": [
     "BillBodkin"
   ],
