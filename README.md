@@ -46,13 +46,14 @@ With both filters set, items will go to the output with the filter on, if the it
 <br />
 ![](https://gitlab.com/billyg270/conveyor-belts/-/raw/master/readme_assets/conveyor_double_filter.mp4)
 
-<h2>Placement<h2>
+<h2>Placement</h2>
 
 Belts will face away from you when placed. Holding shift will make them face towards you.
 <br />
 ![](https://gitlab.com/billyg270/conveyor-belts/-/raw/master/readme_assets/conveyor_shift_placement.mp4)
 
 <h2>Furnace array demo</h2>
+
 ![](https://gitlab.com/billyg270/conveyor-belts/-/raw/master/readme_assets/conveyor_furnace_demo_setup.mp4)
 <br />
 ![](https://gitlab.com/billyg270/conveyor-belts/-/raw/master/readme_assets/conveyor_furnace_demo.mp4)
