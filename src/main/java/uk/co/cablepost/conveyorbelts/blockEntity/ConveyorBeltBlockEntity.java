@@ -209,8 +209,13 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
     public final boolean moveToNextBelt(Direction direction, int fromSlot){
         ConveyorBeltBlockEntity conveyorBlockEntityInfront = getConveyorBlockEntityAt(world, pos.offset(direction));
 
-        if(conveyorBlockEntityInfront instanceof SlopedConveyorBeltUpBlockEntity && direction != conveyorBlockEntityInfront.getCachedState().get(ConveyorBelt.FACING)){
-            return false;
+        if(conveyorBlockEntityInfront instanceof SlopedConveyorBeltUpBlockEntity){
+            if(direction != conveyorBlockEntityInfront.getCachedState().get(ConveyorBelt.FACING)) {
+                return false;
+            }
+            if(!((SlopedConveyorBeltUpBlockEntity)conveyorBlockEntityInfront).copiedItemsFromBelowIfTop && conveyorBlockEntityInfront.getCachedState().get(SlopedConveyorBeltUp.HALF) == DoubleBlockHalf.UPPER){
+                return false;//Prevents any items going into the top inventory before it is overwritten by the bottom one
+            }
         }
 
         return moveToNextBelt(direction, fromSlot, conveyorBlockEntityInfront);

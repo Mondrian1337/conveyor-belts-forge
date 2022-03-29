@@ -71,6 +71,13 @@ public class SlopedConveyorBeltUpBlockEntity extends ConveyorBeltBlockEntity {
 
     public boolean moveToNextBeltSloped(Direction direction, int fromSlot, boolean up){
         ConveyorBeltBlockEntity conveyorBlockEntityInfront = getConveyorBlockEntityAt(world, pos.offset(direction).add(0, (up ? 1 : 0), 0));
+
+        if(conveyorBlockEntityInfront instanceof SlopedConveyorBeltUpBlockEntity){
+            if(!((SlopedConveyorBeltUpBlockEntity)conveyorBlockEntityInfront).copiedItemsFromBelowIfTop && conveyorBlockEntityInfront.getCachedState().get(SlopedConveyorBeltUp.HALF) == DoubleBlockHalf.UPPER){
+                return false;//Prevents any items going into the top inventory before it is overwritten by the bottom one
+            }
+        }
+
         return moveToNextBelt(direction, fromSlot, conveyorBlockEntityInfront);
     }
 
