@@ -1,0 +1,16 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "B ",
+        " B"
+    ],
+    "key": {
+        "B": {
+            "item": "conveyorbelts:gold_conveyor_belt"
+        }
+    },
+    "result": {
+        "item": "conveyorbelts:gold_sloped_conveyor_belt_down",
+        "count": 2
+    }
+}

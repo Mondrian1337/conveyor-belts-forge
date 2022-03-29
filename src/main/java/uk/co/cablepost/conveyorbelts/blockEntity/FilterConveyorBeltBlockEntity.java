@@ -122,9 +122,9 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
                     }
                 }
             }
-
-            blockEntity.updateSlotActuallyEmptyHack();
         }
+
+        blockEntity.updateSlotActuallyEmptyHack();
     }
 
     public int getToSlotForFilter(){
