@@ -57,9 +57,4 @@ conveyor_furnace_demo_setup
 conveyor_furnace_demo
 conveyor_furnace_demo_backed_up
 
-<h2>Misc notes</h2>
-The mod preforms well with lots of belts in the world.
-<br />
-![](https://gitlab.com/billyg270/conveyor-belts/-/raw/master/readme_assets/stress_test.png)
-
 
