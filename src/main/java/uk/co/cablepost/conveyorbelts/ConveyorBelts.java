@@ -25,8 +25,8 @@ public class ConveyorBelts implements ModInitializer {
 
     //BELT TRANSFER COOL DOWNS
     public static final int WOOD_TRANSFER_COOLDOWN = 30;
-    public static final int IRON_TRANSFER_COOLDOWN = 7;
-    public static final int GOLD_TRANSFER_COOLDOWN = 4;
+    public static final int IRON_TRANSFER_COOLDOWN = 4;
+    public static final int GOLD_TRANSFER_COOLDOWN = 2;
 
     //BELT BLOCKS
 
