@@ -54,7 +54,9 @@ Belts will face away from you when placed. Holding shift will make them face tow
 
 <h2>Furnace array demo</h2>
 ![](https://gitlab.com/billyg270/conveyor-belts/-/raw/master/readme_assets/conveyor_furnace_demo_setup.mp4)
+<br />
 ![](https://gitlab.com/billyg270/conveyor-belts/-/raw/master/readme_assets/conveyor_furnace_demo.mp4)
+<br />
 ![](https://gitlab.com/billyg270/conveyor-belts/-/raw/master/readme_assets/conveyor_furnace_demo_backed_up.mp4)
 
 <h2>Misc notes</h2>
