@@ -53,8 +53,13 @@ Belts will face away from you when placed. Holding shift will make them face tow
 ![](https://gitlab.com/billyg270/conveyor-belts/-/raw/master/readme_assets/conveyor_shift_placement.mp4)
 
 <h2>Furnace array demo</h2>
-conveyor_furnace_demo_setup
-conveyor_furnace_demo
-conveyor_furnace_demo_backed_up
+![](https://gitlab.com/billyg270/conveyor-belts/-/raw/master/readme_assets/conveyor_furnace_demo_setup.mp4)
+![](https://gitlab.com/billyg270/conveyor-belts/-/raw/master/readme_assets/conveyor_furnace_demo.mp4)
+![](https://gitlab.com/billyg270/conveyor-belts/-/raw/master/readme_assets/conveyor_furnace_demo_backed_up.mp4)
+
+<h2>Misc notes</h2>
+The mod preforms well with lots of belts in the world.
+<br />
+![](https://gitlab.com/billyg270/conveyor-belts/-/raw/master/readme_assets/stress_test.png)
 
 
