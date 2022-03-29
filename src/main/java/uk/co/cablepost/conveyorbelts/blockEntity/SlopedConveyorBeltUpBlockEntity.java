@@ -3,10 +3,12 @@ package uk.co.cablepost.conveyorbelts.blockEntity;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.block.ConveyorBelt;
 import uk.co.cablepost.conveyorbelts.block.SlopedConveyorBeltUp;
 
@@ -79,4 +81,13 @@ public class SlopedConveyorBeltUpBlockEntity extends ConveyorBeltBlockEntity {
         return false;
     }
      */
+
+    @Override
+    public boolean canInsert(int slot, ItemStack stack, @Nullable Direction dir) {
+        if(!copiedItemsFromBelowIfTop && getCachedState().get(SlopedConveyorBeltUp.HALF) == DoubleBlockHalf.UPPER){
+            return false;//Prevents any items going into the top inventory before it is overwritten by the bottom one
+        }
+
+        return super.canInsert(slot, stack, dir);
+    }
 }
