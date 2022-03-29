@@ -8,6 +8,8 @@
 
 CurseForge: https://www.curseforge.com/minecraft/mc-mods/conveyor-belts-fabric
 
+Modrinth: https://modrinth.com/mod/conveyor-belts
+
 This mod adds 3 tiers of belts. Wood, Iron and Gold.
 
 ![](https://gitlab.com/billyg270/conveyor-belts/-/raw/master/readme_assets/redstone_inv.png)
