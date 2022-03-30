@@ -181,6 +181,10 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
 
     @Override
     public boolean canInsert(int slot, ItemStack stack, @Nullable Direction dir) {
+        if(!getCachedState().get(ConveyorBelt.ENABLED)){
+            return false;
+        }
+
         Direction facing = getCachedState().get(ConveyorBelt.FACING);
 
         if(facing.getOpposite() == dir){
