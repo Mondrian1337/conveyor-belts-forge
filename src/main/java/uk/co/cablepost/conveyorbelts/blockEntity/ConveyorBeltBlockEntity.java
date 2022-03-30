@@ -233,11 +233,25 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
     public void updateCooldowns(int slot){
         transferCooldownCounter[slot] -= 1;
 
+        if (transferCooldownCounter[slot] <= 0) {
+            transferCooldownCounter[slot] = 0;
+        }
+
         if(transferSidewaysOffset[slot] > 0){
             transferSidewaysOffset[slot] -= 2;
         }
         else if(transferSidewaysOffset[slot] < 0){
             transferSidewaysOffset[slot] += 2;
+        }
+    }
+
+    public static void clientTick(World world, BlockPos pos, BlockState state, ConveyorBeltBlockEntity blockEntity) {
+        if(!state.get(ConveyorBelt.ENABLED)){
+            return;
+        }
+
+        for(int i = 0; i < 3; i++) {
+            blockEntity.updateCooldowns(i);
         }
     }
 
@@ -377,8 +391,8 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
                 slotActuallyHasItem[i] = 0;
             }
             if(
-                    slotActuallyHasItem[i] != slotActuallyHasItemBefore[i] ||
-                    transferCooldownCounter[i] != transferCooldownCounterLastTick[i]
+                    slotActuallyHasItem[i] != slotActuallyHasItemBefore[i]// ||
+                    //transferCooldownCounter[i] != transferCooldownCounterLastTick[i]
             ){
                 needToUpdate = true;
             }

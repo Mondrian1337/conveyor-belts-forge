@@ -25,7 +25,7 @@ public class WoodSlopedConveyorBeltDown extends SlopedConveyorBeltDown {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient ? null : checkType(type, ConveyorBelts.WOOD_SLOPED_CONVEYOR_BELT_DOWN_BLOCK_ENTITY, WoodSlopedConveyorBeltDownBlockEntity::serverTick);
+        return world.isClient ? checkType(type, ConveyorBelts.WOOD_SLOPED_CONVEYOR_BELT_DOWN_BLOCK_ENTITY, WoodSlopedConveyorBeltDownBlockEntity::clientTick) : checkType(type, ConveyorBelts.WOOD_SLOPED_CONVEYOR_BELT_DOWN_BLOCK_ENTITY, WoodSlopedConveyorBeltDownBlockEntity::serverTick);
     }
 
     @Override

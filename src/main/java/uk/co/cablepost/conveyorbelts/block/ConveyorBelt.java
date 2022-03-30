@@ -148,6 +148,11 @@ public class ConveyorBelt extends BlockWithEntity {
 
     @Override
     public void onSteppedOn(World world, BlockPos pos, BlockState state, Entity entity) {
+
+        if(!state.get(ConveyorBelt.ENABLED)){
+            return;
+        }
+
         if(entity instanceof LivingEntity){
             LivingEntity le = (LivingEntity)entity;
             Direction direction = state.get(ConveyorBelt.FACING);

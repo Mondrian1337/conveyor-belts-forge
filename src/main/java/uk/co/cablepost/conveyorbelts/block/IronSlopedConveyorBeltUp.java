@@ -26,7 +26,7 @@ public class IronSlopedConveyorBeltUp extends SlopedConveyorBeltUp {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient ? null : checkType(type, ConveyorBelts.IRON_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY, IronSlopedConveyorBeltUpBlockEntity::serverTick);
+        return world.isClient ? checkType(type, ConveyorBelts.IRON_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY, IronSlopedConveyorBeltUpBlockEntity::clientTick) : checkType(type, ConveyorBelts.IRON_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY, IronSlopedConveyorBeltUpBlockEntity::serverTick);
     }
 
     @Override

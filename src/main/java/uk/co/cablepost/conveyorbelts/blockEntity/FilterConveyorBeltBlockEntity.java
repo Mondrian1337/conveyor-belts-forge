@@ -62,6 +62,16 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
         return false;
     }
 
+    public static void clientTick(World world, BlockPos pos, BlockState state, ConveyorBeltBlockEntity blockEntity) {
+        if(!state.get(ConveyorBelt.ENABLED)){
+            return;
+        }
+
+        for(int i = 0; i < 4; i++) {
+            blockEntity.updateCooldowns(i);
+        }
+    }
+
     public static void serverTick(World world, BlockPos pos, BlockState state, FilterConveyorBeltBlockEntity blockEntity) {
         if(!state.get(ConveyorBelt.ENABLED)){
             blockEntity.updateSlotActuallyEmptyHack();

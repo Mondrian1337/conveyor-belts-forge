@@ -11,6 +11,7 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.ConveyorBelts;
 import uk.co.cablepost.conveyorbelts.blockEntity.ConveyorBeltBlockEntity;
+import uk.co.cablepost.conveyorbelts.blockEntity.GoldConveyorBeltBlockEntity;
 import uk.co.cablepost.conveyorbelts.blockEntity.WoodConveyorBeltBlockEntity;
 
 public class WoodConveyorBelt extends ConveyorBelt{
@@ -26,7 +27,7 @@ public class WoodConveyorBelt extends ConveyorBelt{
 
     @Nullable
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient ? null : checkType(type, ConveyorBelts.WOOD_CONVEYOR_BELT_BLOCK_ENTITY, WoodConveyorBeltBlockEntity::serverTick);
+        return world.isClient ? checkType(type, ConveyorBelts.WOOD_CONVEYOR_BELT_BLOCK_ENTITY, WoodConveyorBeltBlockEntity::clientTick) : checkType(type, ConveyorBelts.WOOD_CONVEYOR_BELT_BLOCK_ENTITY, WoodConveyorBeltBlockEntity::serverTick);
     }
 
     @Override

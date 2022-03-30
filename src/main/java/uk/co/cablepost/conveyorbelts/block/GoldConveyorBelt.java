@@ -25,7 +25,7 @@ public class GoldConveyorBelt extends ConveyorBelt{
 
     @Nullable
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient ? null : checkType(type, ConveyorBelts.GOLD_CONVEYOR_BELT_BLOCK_ENTITY, GoldConveyorBeltBlockEntity::serverTick);
+        return world.isClient ? checkType(type, ConveyorBelts.GOLD_CONVEYOR_BELT_BLOCK_ENTITY, GoldConveyorBeltBlockEntity::clientTick) : checkType(type, ConveyorBelts.GOLD_CONVEYOR_BELT_BLOCK_ENTITY, GoldConveyorBeltBlockEntity::serverTick);
     }
 
     @Override
