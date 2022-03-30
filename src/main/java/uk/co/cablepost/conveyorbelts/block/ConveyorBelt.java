@@ -4,6 +4,8 @@ import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.screen.NamedScreenHandlerFactory;
@@ -19,6 +21,8 @@ import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
@@ -140,5 +144,27 @@ public class ConveyorBelt extends BlockWithEntity {
     @Override
     public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
         return null;
+    }
+
+    @Override
+    public void onSteppedOn(World world, BlockPos pos, BlockState state, Entity entity) {
+        if(entity instanceof LivingEntity){
+            LivingEntity le = (LivingEntity)entity;
+            Direction direction = state.get(ConveyorBelt.FACING);
+            Vec3i vectorI = direction.getVector();
+            Vec3d vector = new Vec3d(vectorI.getX(), vectorI.getY(), vectorI.getZ());
+            moveEntityOn(vector, le);
+        }
+
+        super.onSteppedOn(world, pos, state, entity);
+    }
+
+    public void moveEntityOn(Vec3d vector, LivingEntity livingEntity){
+        vector = vector.multiply(1.5f);
+        moveEntityOn2(vector, livingEntity);
+    }
+
+    public void moveEntityOn2(Vec3d vector, LivingEntity livingEntity){
+        livingEntity.addVelocity(vector.getX(), vector.getY(), vector.getZ());
     }
 }
