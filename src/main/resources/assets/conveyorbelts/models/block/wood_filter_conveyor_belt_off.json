@@ -5,7 +5,7 @@
 		"4": "conveyorbelts:block/black",
 		"5": "conveyorbelts:block/wood_conveyor_belt_roof",
 		"top": "conveyorbelts:block/wood_conveyor_belt_top_off",
-		"side": "conveyorbelts:block/wood_conveyor_belt_side",
+		"side": "conveyorbelts:block/wood_conveyor_belt_side_off",
 		"bottom": "conveyorbelts:block/wood_conveyor_belt_bottom",
 		"particle": "conveyorbelts:block/wood_conveyor_belt_top_off"
 	},

@@ -8,5 +8,6 @@ public class WoodSlopedConveyorBeltUpBlockEntity extends SlopedConveyorBeltUpBlo
     public WoodSlopedConveyorBeltUpBlockEntity(BlockPos pos, BlockState state) {
         super(pos, state, ConveyorBelts.WOOD_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY);
         this.transferCooldown = ConveyorBelts.WOOD_TRANSFER_COOLDOWN;
+        this.moveToCenterSpeed = ConveyorBelts.WOOD_MOVE_TO_CENTER_SPEED;
     }
 }

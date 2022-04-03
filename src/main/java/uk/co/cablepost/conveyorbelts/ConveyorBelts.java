@@ -29,9 +29,14 @@ public class ConveyorBelts implements ModInitializer {
     public static final int GOLD_TRANSFER_COOLDOWN = 2;
 
     //BELT ENTITY MOVE SPEEDS
-    public static final double WOOD_ENTITY_MOVE_SPEED = 0.01f;
-    public static final double IRON_ENTITY_MOVE_SPEED = 0.3f;
-    public static final double GOLD_ENTITY_MOVE_SPEED = 0.9f;
+    public static final double WOOD_ENTITY_MOVE_SPEED = 0.011f;
+    public static final double IRON_ENTITY_MOVE_SPEED = 0.108f;
+    public static final double GOLD_ENTITY_MOVE_SPEED = 0.375f;
+
+    //BELT MOVE ITEMS TO CENTER SPEED
+    public static final int WOOD_MOVE_TO_CENTER_SPEED = 2;
+    public static final int IRON_MOVE_TO_CENTER_SPEED = 5;
+    public static final int GOLD_MOVE_TO_CENTER_SPEED = 12;
 
     //BELT BLOCKS
 

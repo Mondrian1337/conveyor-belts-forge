@@ -5,6 +5,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventories;
@@ -36,6 +37,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
     public DefaultedList<ItemStack> items = DefaultedList.ofSize(3, ItemStack.EMPTY);
 
     public int transferCooldown = 30;
+    public int moveToCenterSpeed = 2;
     public int[] transferCooldownCounter = new int[size()];
     public int[] transferCooldownCounterLastTick = new int[10];
     public int[] transferSidewaysOffset = new int[size()];
@@ -104,7 +106,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
         if(slot == 4 || slot == 5){
             return false;//for filter
         }
-        return getStack(slot).isEmpty() && (slot == 0 || getStack(slot -1 ).isEmpty()) && (transferCooldownCounter[slot] > (transferCooldown / 2));
+        return getStack(slot).isEmpty() && (slot == 0 || getStack(slot -1 ).isEmpty()) && (transferCooldownCounter[slot] >= (transferCooldown / 2) || transferCooldown < 4);
     }
 
     public boolean canMoveHereFromSide(World world, int sideIndex){
@@ -117,7 +119,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
         sideTransferAttempts[sideIndex] += 1;
         sideTransferLatestAttempt[sideIndex] = world.getTime();
 
-        if(sideTransferLatestAttempt[1 - sideIndex] < (world.getTime() - 1)){
+        if(sideTransferLatestAttempt[1 - sideIndex] < (world.getTime() - 1)){//if last attempt on other side was more than a second ago, assume no longer trying
             sideTransferAttempts[1 - sideIndex] = 0;
         }
 
@@ -237,20 +239,27 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
             transferCooldownCounter[slot] = 0;
         }
 
-        if(transferSidewaysOffset[slot] > 0){
-            transferSidewaysOffset[slot] -= 2;
+        if(Math.abs(transferSidewaysOffset[slot]) < moveToCenterSpeed){
+            transferSidewaysOffset[slot] = 0;
+        }
+        else if(transferSidewaysOffset[slot] > 0){
+            transferSidewaysOffset[slot] -= moveToCenterSpeed;
         }
         else if(transferSidewaysOffset[slot] < 0){
-            transferSidewaysOffset[slot] += 2;
+            transferSidewaysOffset[slot] += moveToCenterSpeed;
         }
     }
 
     public static void clientTick(World world, BlockPos pos, BlockState state, ConveyorBeltBlockEntity blockEntity) {
-        if(!state.get(ConveyorBelt.ENABLED)){
+        if(MinecraftClient.getInstance().isInSingleplayer()) {
             return;
         }
 
-        for(int i = 0; i < 3; i++) {
+        if (!state.get(ConveyorBelt.ENABLED)) {
+            return;
+        }
+
+        for (int i = 0; i < 3; i++) {
             blockEntity.updateCooldowns(i);
         }
     }

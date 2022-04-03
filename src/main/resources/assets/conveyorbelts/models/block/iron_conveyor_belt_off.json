@@ -3,7 +3,7 @@
 	"parent": "block/block",
 	"textures": {
 		"top": "conveyorbelts:block/iron_conveyor_belt_top_off",
-		"side": "conveyorbelts:block/iron_conveyor_belt_side",
+		"side": "conveyorbelts:block/iron_conveyor_belt_side_off",
 		"bottom": "conveyorbelts:block/iron_conveyor_belt_bottom",
 		"particle": "conveyorbelts:block/iron_conveyor_belt_top_off"
 	},
