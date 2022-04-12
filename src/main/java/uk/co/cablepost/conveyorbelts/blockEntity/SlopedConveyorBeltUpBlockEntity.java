@@ -27,7 +27,14 @@ public class SlopedConveyorBeltUpBlockEntity extends ConveyorBeltBlockEntity {
         boolean top = state.get(SlopedConveyorBeltUp.HALF) == DoubleBlockHalf.UPPER;
 
         if(!blockEntity.copiedItemsFromBelowIfTop && top) {
-            blockEntity.items = ((SlopedConveyorBeltUpBlockEntity) Objects.requireNonNull(world.getBlockEntity(pos.add(0, -1, 0)))).items;
+            try {
+                blockEntity.items = ((SlopedConveyorBeltUpBlockEntity) Objects.requireNonNull(world.getBlockEntity(pos.add(0, -1, 0)))).items;
+            }
+            catch(java.lang.NullPointerException e){
+                //other half of sloped conveyor is not below
+                blockEntity.copiedItemsFromBelowIfTop = true;//just do this to stop it trying over and over
+                return;
+            }
             blockEntity.copiedItemsFromBelowIfTop = true;
         }
 
