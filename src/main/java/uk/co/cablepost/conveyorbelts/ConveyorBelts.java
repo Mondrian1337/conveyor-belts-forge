@@ -17,9 +17,6 @@ import uk.co.cablepost.conveyorbelts.blockEntity.*;
 import uk.co.cablepost.conveyorbelts.screenHandler.ConveyorBeltScreenHandler;
 import uk.co.cablepost.conveyorbelts.screenHandler.FilterConveyorBeltScreenHandler;
 
-import java.util.HashMap;
-import java.util.Map;
-
 public class ConveyorBelts implements ModInitializer {
     public static final String MOD_ID = "conveyorbelts";
 

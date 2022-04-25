@@ -147,8 +147,13 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
             if(direction != conveyorBlockEntityInfront.getCachedState().get(ConveyorBelt.FACING)) {
                 return false;
             }
+
             if(!((SlopedConveyorBeltUpBlockEntity)conveyorBlockEntityInfront).copiedItemsFromBelowIfTop && conveyorBlockEntityInfront.getCachedState().get(SlopedConveyorBeltUp.HALF) == DoubleBlockHalf.UPPER){
                 return false;//Prevents any items going into the top inventory before it is overwritten by the bottom one
+            }
+
+            if(!(conveyorBlockEntityInfront instanceof SlopedConveyorBeltDownBlockEntity) && conveyorBlockEntityInfront.getCachedState().get(SlopedConveyorBeltUp.HALF) == DoubleBlockHalf.UPPER){
+                return false;
             }
         }
 
@@ -193,6 +198,10 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
             if(!conveyorBlockEntityInfront.canMoveHereFromSide(world, sideIndex)){
                 canMove = false;
             }
+        }
+
+        if(conveyorBlockEntityInfront.slotActuallyHasItem[newSlot] > 0){
+            return false;//Adds a tiny gap between items which prevents some strange behaviour where the cool-downs arnt reset on downward sloping belts when items are in a constant stream.
         }
 
         if(!canMove){
@@ -262,6 +271,8 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
         for (int i = 0; i < 3; i++) {
             blockEntity.updateCooldowns(i);
         }
+
+
     }
 
     public static void serverTick(World world, BlockPos pos, BlockState state, ConveyorBeltBlockEntity blockEntity) {

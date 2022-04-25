@@ -3,6 +3,7 @@ package uk.co.cablepost.conveyorbelts.block;
 import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -194,5 +195,26 @@ public class SlopedConveyorBeltUp extends ConveyorBelt {
             return Blocks.AIR.getDefaultState();
         }
         return super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
+    }
+
+    @Override
+    public void onSteppedOn(World world, BlockPos pos, BlockState state, Entity entity) {
+        DoubleBlockHalf doubleBlockHalf = state.get(HALF);
+
+        if(doubleBlockHalf == DoubleBlockHalf.LOWER){
+            super.onSteppedOn(world, pos, state, entity);
+            return;
+        }
+
+        boolean bottomHalfEnabled = false;
+        try {
+            bottomHalfEnabled = world.getBlockState(pos.add(0, -1, 0)).get(ENABLED);
+        }
+        catch(java.lang.IllegalArgumentException ignored){
+        }
+
+        world.setBlockState(pos, state.with(ENABLED, bottomHalfEnabled));
+
+        super.onSteppedOn(world, pos, state, entity);
     }
 }
