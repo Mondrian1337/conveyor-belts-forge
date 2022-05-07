@@ -95,11 +95,17 @@ public class ConveyorBeltBlockEntityRenderer<T extends ConveyorBeltBlockEntity> 
         float height = hasDepth ? 0.31f : 0.39f;
         float itemScale = 0.7f;
 
+        Direction slopeDir = null;
+
         if(blockEntity instanceof SlopedConveyorBeltDownBlockEntity){
             height += 1f - offset;
+
+            slopeDir = facing;
         }
         else if(blockEntity instanceof SlopedConveyorBeltUpBlockEntity){
             height += offset;
+
+            slopeDir = facing.getOpposite();
         }
 
         if (facing == Direction.NORTH) {
@@ -113,7 +119,22 @@ public class ConveyorBeltBlockEntityRenderer<T extends ConveyorBeltBlockEntity> 
         }
 
         matrices.translate(translated.getX(), translated.getY(), translated.getZ());
+
+        if(slopeDir == Direction.NORTH){
+            matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-45));
+        }
+        else if(slopeDir == Direction.SOUTH){
+            matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(45));
+        }
+        else if(slopeDir == Direction.EAST){
+            matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(-45));
+        }
+        else if(slopeDir == Direction.WEST){
+            matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(45));
+        }
+
         if(!hasDepth){
+            matrices.translate(0f, 0f, -0.08f);
             matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(90));
             matrices.scale(itemScale, itemScale, itemScale);
         }
@@ -123,7 +144,22 @@ public class ConveyorBeltBlockEntityRenderer<T extends ConveyorBeltBlockEntity> 
         if(!hasDepth){
             matrices.scale(1/itemScale, 1/itemScale, 1/itemScale);
             matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-90));
+            matrices.translate(0f, 0f, 0.08f);
         }
+
+        if(slopeDir == Direction.NORTH){
+            matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(45));
+        }
+        else if(slopeDir == Direction.SOUTH){
+            matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-45));
+        }
+        else if(slopeDir == Direction.EAST){
+            matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(45));
+        }
+        else if(slopeDir == Direction.WEST){
+            matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(-45));
+        }
+
         matrices.translate(-translated.getX(), -translated.getY(), -translated.getZ());
     }
 }

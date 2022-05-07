@@ -5,7 +5,10 @@ import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
@@ -13,6 +16,8 @@ import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.ConveyorBelts;
 import uk.co.cablepost.conveyorbelts.blockEntity.SlopedConveyorBeltDownBlockEntity;
 import uk.co.cablepost.conveyorbelts.blockEntity.SlopedConveyorBeltUpBlockEntity;
+
+import java.util.Objects;
 
 public class SlopedConveyorBeltDown extends SlopedConveyorBeltUp {
     public SlopedConveyorBeltDown(Settings settings) {
@@ -27,5 +32,15 @@ public class SlopedConveyorBeltDown extends SlopedConveyorBeltUp {
     @Override
     public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
         return null;
+    }
+
+    @Override
+    public BlockState getPlacementState(ItemPlacementContext ctx) {
+        Direction side = ctx.getSide();
+        if((side.getOffsetX() != 0 || side.getOffsetZ() != 0) && side.getOffsetY() == 0 && Objects.requireNonNull(ctx.getPlayer()).isSneaking()){
+            return super.getPlacementState(ctx).with(HALF, DoubleBlockHalf.UPPER);
+        }
+
+        return super.getPlacementState(ctx);
     }
 }

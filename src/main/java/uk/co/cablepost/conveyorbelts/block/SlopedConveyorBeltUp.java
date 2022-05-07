@@ -139,15 +139,53 @@ public class SlopedConveyorBeltUp extends ConveyorBelt {
     @Override
     public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack itemStack) {
         BlockPos blockPos = pos.up();
-        world.setBlockState(blockPos, TallPlantBlock.withWaterloggedState(world, blockPos, (BlockState)this.getDefaultState().with(HALF, DoubleBlockHalf.UPPER).with(FACING, state.get(FACING))), Block.NOTIFY_ALL);
+        if (state.get(HALF) == DoubleBlockHalf.UPPER) {
+            blockPos = pos.down();
+        }
+        world.setBlockState(
+                blockPos,
+                TallPlantBlock.withWaterloggedState(
+                        world,
+                        blockPos,
+                        this.getDefaultState().with(
+                                HALF,
+                                getOtherHalfState(state.get(HALF))
+                        ).with(
+                                FACING,
+                                state.get(FACING)
+                        )
+                ),
+                Block.NOTIFY_ALL
+        );
+    }
+
+    private static DoubleBlockHalf getOtherHalfState(DoubleBlockHalf half){
+        if(half == DoubleBlockHalf.UPPER){
+            return DoubleBlockHalf.LOWER;
+        }
+        return DoubleBlockHalf.UPPER;
     }
 
     @Override
     public boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {
+        BlockState blockState;
         if (state.get(HALF) == DoubleBlockHalf.UPPER) {
-            BlockState blockState = world.getBlockState(pos.down());
-            return blockState.isOf(this) && blockState.get(HALF) == DoubleBlockHalf.LOWER;
+            blockState = world.getBlockState(pos.down());
         }
+        else{
+            blockState = world.getBlockState(pos.up());
+        }
+
+        if(blockState.isOf(this)){
+            if(blockState.get(HALF) != state.get(HALF)){
+                return super.canPlaceAt(state, world, pos);
+            }
+        }
+
+        if(!blockState.isAir()){
+            return false;
+        }
+
         return super.canPlaceAt(state, world, pos);
     }
 
