@@ -7,13 +7,13 @@ import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityT
 import net.fabricmc.fabric.api.screenhandler.v1.ScreenHandlerRegistry;
 import net.minecraft.block.Material;
 import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.registry.Registry;
 import uk.co.cablepost.conveyorbelts.block.*;
 import uk.co.cablepost.conveyorbelts.blockEntity.*;
+import uk.co.cablepost.conveyorbelts.blockItem.ConveyorBeltBockItem;
 import uk.co.cablepost.conveyorbelts.screenHandler.ConveyorBeltScreenHandler;
 import uk.co.cablepost.conveyorbelts.screenHandler.FilterConveyorBeltScreenHandler;
 
@@ -126,7 +126,7 @@ public class ConveyorBelts implements ModInitializer {
         );
 
         Registry.register(Registry.BLOCK, WOOD_CONVEYOR_BELT_IDENTIFIER, WOOD_CONVEYOR_BELT);
-        Registry.register(Registry.ITEM, WOOD_CONVEYOR_BELT_IDENTIFIER, new BlockItem(WOOD_CONVEYOR_BELT, new FabricItemSettings().group(ItemGroup.REDSTONE)));
+        Registry.register(Registry.ITEM, WOOD_CONVEYOR_BELT_IDENTIFIER, new ConveyorBeltBockItem(WOOD_CONVEYOR_BELT, new FabricItemSettings().group(ItemGroup.REDSTONE)));
 
         //iron
 
@@ -140,7 +140,7 @@ public class ConveyorBelts implements ModInitializer {
         );
 
         Registry.register(Registry.BLOCK, IRON_CONVEYOR_BELT_IDENTIFIER, IRON_CONVEYOR_BELT);
-        Registry.register(Registry.ITEM, IRON_CONVEYOR_BELT_IDENTIFIER, new BlockItem(IRON_CONVEYOR_BELT, new FabricItemSettings().group(ItemGroup.REDSTONE)));
+        Registry.register(Registry.ITEM, IRON_CONVEYOR_BELT_IDENTIFIER, new ConveyorBeltBockItem(IRON_CONVEYOR_BELT, new FabricItemSettings().group(ItemGroup.REDSTONE)));
 
         //gold
 
@@ -154,7 +154,7 @@ public class ConveyorBelts implements ModInitializer {
         );
 
         Registry.register(Registry.BLOCK, GOLD_CONVEYOR_BELT_IDENTIFIER, GOLD_CONVEYOR_BELT);
-        Registry.register(Registry.ITEM, GOLD_CONVEYOR_BELT_IDENTIFIER, new BlockItem(GOLD_CONVEYOR_BELT, new FabricItemSettings().group(ItemGroup.REDSTONE)));
+        Registry.register(Registry.ITEM, GOLD_CONVEYOR_BELT_IDENTIFIER, new ConveyorBeltBockItem(GOLD_CONVEYOR_BELT, new FabricItemSettings().group(ItemGroup.REDSTONE)));
 
 
         //==== SLOPED UP ====
@@ -170,7 +170,7 @@ public class ConveyorBelts implements ModInitializer {
                 ).build(null)
         );
         Registry.register(Registry.BLOCK, WOOD_SLOPED_CONVEYOR_BELT_UP_IDENTIFIER, WOOD_SLOPED_CONVEYOR_BELT_UP);
-        Registry.register(Registry.ITEM, WOOD_SLOPED_CONVEYOR_BELT_UP_IDENTIFIER, new BlockItem(WOOD_SLOPED_CONVEYOR_BELT_UP, new FabricItemSettings().group(ItemGroup.REDSTONE)));
+        Registry.register(Registry.ITEM, WOOD_SLOPED_CONVEYOR_BELT_UP_IDENTIFIER, new ConveyorBeltBockItem(WOOD_SLOPED_CONVEYOR_BELT_UP, new FabricItemSettings().group(ItemGroup.REDSTONE)));
 
         //iron
 
@@ -183,7 +183,7 @@ public class ConveyorBelts implements ModInitializer {
                 ).build(null)
         );
         Registry.register(Registry.BLOCK, IRON_SLOPED_CONVEYOR_BELT_UP_IDENTIFIER, IRON_SLOPED_CONVEYOR_BELT_UP);
-        Registry.register(Registry.ITEM, IRON_SLOPED_CONVEYOR_BELT_UP_IDENTIFIER, new BlockItem(IRON_SLOPED_CONVEYOR_BELT_UP, new FabricItemSettings().group(ItemGroup.REDSTONE)));
+        Registry.register(Registry.ITEM, IRON_SLOPED_CONVEYOR_BELT_UP_IDENTIFIER, new ConveyorBeltBockItem(IRON_SLOPED_CONVEYOR_BELT_UP, new FabricItemSettings().group(ItemGroup.REDSTONE)));
 
         //gold
 
@@ -196,7 +196,7 @@ public class ConveyorBelts implements ModInitializer {
                 ).build(null)
         );
         Registry.register(Registry.BLOCK, GOLD_SLOPED_CONVEYOR_BELT_UP_IDENTIFIER, GOLD_SLOPED_CONVEYOR_BELT_UP);
-        Registry.register(Registry.ITEM, GOLD_SLOPED_CONVEYOR_BELT_UP_IDENTIFIER, new BlockItem(GOLD_SLOPED_CONVEYOR_BELT_UP, new FabricItemSettings().group(ItemGroup.REDSTONE)));
+        Registry.register(Registry.ITEM, GOLD_SLOPED_CONVEYOR_BELT_UP_IDENTIFIER, new ConveyorBeltBockItem(GOLD_SLOPED_CONVEYOR_BELT_UP, new FabricItemSettings().group(ItemGroup.REDSTONE)));
 
         //==== SLOPED DOWN ====
 
@@ -211,7 +211,7 @@ public class ConveyorBelts implements ModInitializer {
                 ).build(null)
         );
         Registry.register(Registry.BLOCK, WOOD_SLOPED_CONVEYOR_BELT_DOWN_IDENTIFIER, WOOD_SLOPED_CONVEYOR_BELT_DOWN);
-        Registry.register(Registry.ITEM, WOOD_SLOPED_CONVEYOR_BELT_DOWN_IDENTIFIER, new BlockItem(WOOD_SLOPED_CONVEYOR_BELT_DOWN, new FabricItemSettings().group(ItemGroup.REDSTONE)));
+        Registry.register(Registry.ITEM, WOOD_SLOPED_CONVEYOR_BELT_DOWN_IDENTIFIER, new ConveyorBeltBockItem(WOOD_SLOPED_CONVEYOR_BELT_DOWN, new FabricItemSettings().group(ItemGroup.REDSTONE)));
 
         //iron
 
@@ -224,7 +224,7 @@ public class ConveyorBelts implements ModInitializer {
                 ).build(null)
         );
         Registry.register(Registry.BLOCK, IRON_SLOPED_CONVEYOR_BELT_DOWN_IDENTIFIER, IRON_SLOPED_CONVEYOR_BELT_DOWN);
-        Registry.register(Registry.ITEM, IRON_SLOPED_CONVEYOR_BELT_DOWN_IDENTIFIER, new BlockItem(IRON_SLOPED_CONVEYOR_BELT_DOWN, new FabricItemSettings().group(ItemGroup.REDSTONE)));
+        Registry.register(Registry.ITEM, IRON_SLOPED_CONVEYOR_BELT_DOWN_IDENTIFIER, new ConveyorBeltBockItem(IRON_SLOPED_CONVEYOR_BELT_DOWN, new FabricItemSettings().group(ItemGroup.REDSTONE)));
 
         //gold
 
@@ -237,7 +237,7 @@ public class ConveyorBelts implements ModInitializer {
                 ).build(null)
         );
         Registry.register(Registry.BLOCK, GOLD_SLOPED_CONVEYOR_BELT_DOWN_IDENTIFIER, GOLD_SLOPED_CONVEYOR_BELT_DOWN);
-        Registry.register(Registry.ITEM, GOLD_SLOPED_CONVEYOR_BELT_DOWN_IDENTIFIER, new BlockItem(GOLD_SLOPED_CONVEYOR_BELT_DOWN, new FabricItemSettings().group(ItemGroup.REDSTONE)));
+        Registry.register(Registry.ITEM, GOLD_SLOPED_CONVEYOR_BELT_DOWN_IDENTIFIER, new ConveyorBeltBockItem(GOLD_SLOPED_CONVEYOR_BELT_DOWN, new FabricItemSettings().group(ItemGroup.REDSTONE)));
 
         //==== FILTER ====
 
@@ -252,7 +252,7 @@ public class ConveyorBelts implements ModInitializer {
                 ).build(null)
         );
         Registry.register(Registry.BLOCK, WOOD_FILTER_CONVEYOR_BELT_IDENTIFIER, WOOD_FILTER_CONVEYOR_BELT);
-        Registry.register(Registry.ITEM, WOOD_FILTER_CONVEYOR_BELT_IDENTIFIER, new BlockItem(WOOD_FILTER_CONVEYOR_BELT, new FabricItemSettings().group(ItemGroup.REDSTONE)));
+        Registry.register(Registry.ITEM, WOOD_FILTER_CONVEYOR_BELT_IDENTIFIER, new ConveyorBeltBockItem(WOOD_FILTER_CONVEYOR_BELT, new FabricItemSettings().group(ItemGroup.REDSTONE)));
 
         //iron
 
@@ -265,7 +265,7 @@ public class ConveyorBelts implements ModInitializer {
                 ).build(null)
         );
         Registry.register(Registry.BLOCK, IRON_FILTER_CONVEYOR_BELT_IDENTIFIER, IRON_FILTER_CONVEYOR_BELT);
-        Registry.register(Registry.ITEM, IRON_FILTER_CONVEYOR_BELT_IDENTIFIER, new BlockItem(IRON_FILTER_CONVEYOR_BELT, new FabricItemSettings().group(ItemGroup.REDSTONE)));
+        Registry.register(Registry.ITEM, IRON_FILTER_CONVEYOR_BELT_IDENTIFIER, new ConveyorBeltBockItem(IRON_FILTER_CONVEYOR_BELT, new FabricItemSettings().group(ItemGroup.REDSTONE)));
 
         //gold
 
@@ -278,6 +278,6 @@ public class ConveyorBelts implements ModInitializer {
                 ).build(null)
         );
         Registry.register(Registry.BLOCK, GOLD_FILTER_CONVEYOR_BELT_IDENTIFIER, GOLD_FILTER_CONVEYOR_BELT);
-        Registry.register(Registry.ITEM, GOLD_FILTER_CONVEYOR_BELT_IDENTIFIER, new BlockItem(GOLD_FILTER_CONVEYOR_BELT, new FabricItemSettings().group(ItemGroup.REDSTONE)));
+        Registry.register(Registry.ITEM, GOLD_FILTER_CONVEYOR_BELT_IDENTIFIER, new ConveyorBeltBockItem(GOLD_FILTER_CONVEYOR_BELT, new FabricItemSettings().group(ItemGroup.REDSTONE)));
     }
 }
