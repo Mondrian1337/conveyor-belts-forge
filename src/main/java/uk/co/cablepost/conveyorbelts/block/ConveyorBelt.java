@@ -2,8 +2,6 @@ package uk.co.cablepost.conveyorbelts.block;
 
 import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityTicker;
-import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -13,11 +11,8 @@ import net.minecraft.screen.ScreenHandler;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
-import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.ItemScatterer;
+import net.minecraft.util.*;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -29,10 +24,10 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.ConveyorBelts;
-import uk.co.cablepost.conveyorbelts.GlobalStorage;
 import uk.co.cablepost.conveyorbelts.blockEntity.ConveyorBeltBlockEntity;
-
-import java.util.Objects;
+import uk.co.cablepost.conveyorbelts.blockItem.ConveyorBeltBockItem;
+import net.minecraft.text.TranslatableText;
+import uk.co.cablepost.conveyorbelts.client.ConveyorBeltsClient;
 
 public class ConveyorBelt extends BlockWithEntity {
     public static final BooleanProperty ENABLED;
@@ -63,10 +58,33 @@ public class ConveyorBelt extends BlockWithEntity {
     }
 
     public BlockState getPlacementState(ItemPlacementContext ctx) {
-        Direction facing = ctx.getPlayerFacing();
-        if(Objects.requireNonNull(ctx.getPlayer()).isSneaking()){
-            facing = facing.getOpposite();
+        Direction side = ctx.getSide();
+        Direction facing = ctx.getPlayerFacing().getOpposite();
+        PlayerEntity player = ctx.getPlayer();
+
+        if(player == null){
+            return this.getDefaultState();
         }
+
+        boolean sneaking = false;//player.isSneaking();
+        if (ctx.getWorld().isClient) {
+            sneaking = ConveyorBeltsClient.invertBeltPlacement;
+        }
+        else{
+            Boolean getInv = ConveyorBelts.invertBeltPlacementOfPlayer.get(player.getUuid());
+            sneaking = getInv != null && getInv;
+        }
+
+        if(sneaking){
+            facing = facing.getOpposite();
+
+            /*
+            if(side.getOffsetY() == 0){
+                facing = side;
+            }
+            */
+        }
+
         return this.getDefaultState()
                 .with(ENABLED, !ctx.getWorld().isReceivingRedstonePower(ctx.getBlockPos()))
                 .with(FACING, facing)
@@ -109,6 +127,12 @@ public class ConveyorBelt extends BlockWithEntity {
 
     @Override
     public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        if(player.getStackInHand(Hand.MAIN_HAND).getItem() instanceof ConveyorBeltBockItem || player.getStackInHand(Hand.OFF_HAND).getItem() instanceof ConveyorBeltBockItem){
+            //Holding a belt
+            player.sendMessage(new TranslatableText("text.conveyorbelts.belt_place_on_belt.message").formatted(Formatting.GRAY), true);
+            return ActionResult.PASS;//Allow placing of belt on this without shifting
+        }
+
         if (!world.isClient) {
             //This will call the createScreenHandlerFactory method from BlockWithEntity, which will return our blockEntity casted to
             //a namedScreenHandlerFactory. If your block class does not extend BlockWithEntity, it needs to implement createScreenHandlerFactory.
@@ -171,5 +195,9 @@ public class ConveyorBelt extends BlockWithEntity {
 
     public void moveEntityOn2(Vec3d vector, LivingEntity livingEntity){
         livingEntity.addVelocity(vector.getX(), vector.getY(), vector.getZ());
+    }
+
+    public Identifier getNextCycleBeltType(){
+        return null;
     }
 }

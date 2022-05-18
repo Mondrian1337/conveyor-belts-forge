@@ -5,6 +5,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -33,5 +34,9 @@ public class WoodSlopedConveyorBeltUp extends SlopedConveyorBeltUp {
     public void moveEntityOn(Vec3d vector, LivingEntity livingEntity){
         vector = vector.multiply(ConveyorBelts.WOOD_ENTITY_MOVE_SPEED);
         moveEntityOn2(vector, livingEntity);
+    }
+
+    public Identifier getNextCycleBeltType(){
+        return ConveyorBelts.WOOD_SLOPED_CONVEYOR_BELT_DOWN_IDENTIFIER;
     }
 }

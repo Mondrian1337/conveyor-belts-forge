@@ -18,6 +18,8 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.*;
 import org.jetbrains.annotations.Nullable;
+import uk.co.cablepost.conveyorbelts.ConveyorBelts;
+import uk.co.cablepost.conveyorbelts.client.ConveyorBeltsClient;
 
 import java.util.Objects;
 
@@ -116,10 +118,10 @@ public class SlopedConveyorBeltUp extends ConveyorBelt {
         }
         else{
             return switch (direction) {
-                case NORTH -> VoxelShapes.cuboid(0.0f, 0.0f, 0.0f, 1.0f, 0.3f, 0.3f);
-                case SOUTH -> VoxelShapes.cuboid(0.0f, 0.0f, 0.7f, 1.0f, 0.3f, 1.0f);
-                case EAST -> VoxelShapes.cuboid(0.7f, 0.0f, 0.0f, 1.0f, 0.3f, 1.0f);
-                case WEST -> VoxelShapes.cuboid(0.0f, 0.0f, 0.0f, 0.3f, 0.3f, 1.0f);
+                case NORTH -> VoxelShapes.cuboid(0.0f, 0.0f, 0.0f, 1.0f, 0.375f, 0.3f);
+                case SOUTH -> VoxelShapes.cuboid(0.0f, 0.0f, 0.7f, 1.0f, 0.375f, 1.0f);
+                case EAST -> VoxelShapes.cuboid(0.7f, 0.0f, 0.0f, 1.0f, 0.375f, 1.0f);
+                case WEST -> VoxelShapes.cuboid(0.0f, 0.0f, 0.0f, 0.3f, 0.375f, 1.0f);
                 default -> VoxelShapes.fullCube();
             };
         }
@@ -229,6 +231,19 @@ public class SlopedConveyorBeltUp extends ConveyorBelt {
     @Override
     public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos) {
         DoubleBlockHalf doubleBlockHalf = state.get(HALF);
+
+        if(neighborState.isOf(this)) {
+            if (
+                    (doubleBlockHalf == DoubleBlockHalf.LOWER && direction == Direction.UP) ||
+                    (doubleBlockHalf == DoubleBlockHalf.UPPER && direction == Direction.DOWN)
+            ) {
+                //Is update from other half
+                if(state.get(FACING) != neighborState.get(FACING)) {
+                    return state.with(FACING, neighborState.get(FACING));//If other half got rotated, update this half too
+                }
+            }
+        }
+
         if (!(direction.getAxis() != Direction.Axis.Y || doubleBlockHalf == DoubleBlockHalf.LOWER != (direction == Direction.UP) || neighborState.isOf(this) && neighborState.get(HALF) != doubleBlockHalf)) {
             return Blocks.AIR.getDefaultState();
         }
@@ -257,5 +272,30 @@ public class SlopedConveyorBeltUp extends ConveyorBelt {
         world.setBlockState(pos, state.with(ENABLED, bottomHalfEnabled));
 
         super.onSteppedOn(world, pos, state, entity);
+    }
+
+    @Override
+    public BlockState getPlacementState(ItemPlacementContext ctx) {
+        Direction side = ctx.getSide();
+        PlayerEntity player = ctx.getPlayer();
+
+        if(player == null){
+            return this.getDefaultState();
+        }
+
+        boolean sneaking = false;//player.isSneaking();
+        if (ctx.getWorld().isClient) {
+            sneaking = ConveyorBeltsClient.invertBeltPlacement;
+        }
+        else{
+            Boolean getInv = ConveyorBelts.invertBeltPlacementOfPlayer.get(player.getUuid());
+            sneaking = getInv != null && getInv;
+        }
+
+        if((side.getOffsetX() != 0 || side.getOffsetZ() != 0) && side.getOffsetY() == 0 && sneaking){
+            return super.getPlacementState(ctx).with(HALF, DoubleBlockHalf.UPPER);
+        }
+
+        return super.getPlacementState(ctx);
     }
 }
