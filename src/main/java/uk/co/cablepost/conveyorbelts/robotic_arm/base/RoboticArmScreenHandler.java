@@ -5,24 +5,32 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.screen.ArrayPropertyDelegate;
+import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.screen.slot.Slot;
+import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.ConveyorBelts;
 
 public class RoboticArmScreenHandler extends ScreenHandler {
     public Inventory inventory;
+    public PropertyDelegate propertyDelegate;
 
     public RoboticArmScreenHandler(int syncId, PlayerInventory playerInventory) {
-        this(syncId, playerInventory, 1);
+        this(syncId, playerInventory, new SimpleInventory(1), new ArrayPropertyDelegate(RoboticArmBlockEntity.PROPERTY_DELEGATE_SIZE));
     }
 
-    public RoboticArmScreenHandler(int syncId, PlayerInventory playerInventory, int size) {
-        this(syncId, playerInventory, new SimpleInventory(size));
+    public RoboticArmScreenHandler(@Nullable ScreenHandlerType<?> type, int syncId){
+        super(type, syncId);
     }
 
-    public RoboticArmScreenHandler(int syncId, PlayerInventory playerInventory, Inventory inventory) {
+    public RoboticArmScreenHandler(int syncId, PlayerInventory playerInventory, Inventory inventory, PropertyDelegate propertyDelegate) {
         super(ConveyorBelts.ROBOTIC_ARM_SCREEN_HANDLER, syncId);
         this.inventory = inventory;
+        this.propertyDelegate = propertyDelegate;
+        this.addProperties(this.propertyDelegate);
+
 
         //some inventories do custom logic when a player opens it.
         inventory.onOpen(playerInventory.player);
@@ -59,7 +67,7 @@ public class RoboticArmScreenHandler extends ScreenHandler {
                 if (!this.insertItem(originalStack, this.inventory.size(), this.slots.size(), true)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (!this.insertItem(originalStack, 0, this.inventory.size(), false)) {
+            } else if (!this.insertItem(originalStack, 0, 1, false)) {
                 return ItemStack.EMPTY;
             }
 
@@ -71,5 +79,13 @@ public class RoboticArmScreenHandler extends ScreenHandler {
         }
 
         return newStack;
+    }
+
+    public int getSelectedInsertMode(){
+        return this.propertyDelegate.get(0);
+    }
+
+    public void setSelectedInsertMode(int insertMode){
+        this.propertyDelegate.set(0, insertMode);
     }
 }

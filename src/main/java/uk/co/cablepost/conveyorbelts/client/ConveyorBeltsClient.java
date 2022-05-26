@@ -24,6 +24,7 @@ import uk.co.cablepost.conveyorbelts.blockEntityRenderer.ConveyorBeltBlockEntity
 import uk.co.cablepost.conveyorbelts.robotic_arm.base.RoboticArmBlockEntityRenderer;
 import uk.co.cablepost.conveyorbelts.robotic_arm.base.RoboticArmModel;
 import uk.co.cablepost.conveyorbelts.robotic_arm.base.RoboticArmScreen;
+import uk.co.cablepost.conveyorbelts.robotic_arm.filter.FilterRoboticArmScreen;
 import uk.co.cablepost.conveyorbelts.screen.ConveyorBeltScreen;
 import uk.co.cablepost.conveyorbelts.screen.FilterConveyorBeltScreen;
 
@@ -91,10 +92,17 @@ public class ConveyorBeltsClient implements ClientModInitializer {
 
         //Robotic arm
         EntityModelLayerRegistry.registerModelLayer(ROBOTIC_ARM_MODEL_LAYER, RoboticArmModel::getTexturedModelData);
+
         BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.WOOD_ROBOTIC_ARM_BLOCK_ENTITY, RoboticArmBlockEntityRenderer::new);
         BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.IRON_ROBOTIC_ARM_BLOCK_ENTITY, RoboticArmBlockEntityRenderer::new);
         BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.GOLD_ROBOTIC_ARM_BLOCK_ENTITY, RoboticArmBlockEntityRenderer::new);
+
+        BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.WOOD_FILTER_ROBOTIC_ARM_BLOCK_ENTITY, RoboticArmBlockEntityRenderer::new);
+        BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.IRON_FILTER_ROBOTIC_ARM_BLOCK_ENTITY, RoboticArmBlockEntityRenderer::new);
+        BlockEntityRendererRegistry.INSTANCE.register(ConveyorBelts.GOLD_FILTER_ROBOTIC_ARM_BLOCK_ENTITY, RoboticArmBlockEntityRenderer::new);
+
         ScreenRegistry.register(ConveyorBelts.ROBOTIC_ARM_SCREEN_HANDLER, RoboticArmScreen::new);
+        ScreenRegistry.register(ConveyorBelts.FILTER_ROBOTIC_ARM_SCREEN_HANDLER, FilterRoboticArmScreen::new);
 
 
         //KEY BINDS

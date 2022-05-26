@@ -4,6 +4,8 @@ import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.state.StateManager;
@@ -95,8 +97,18 @@ public class RoboticArmBlock extends BlockWithEntity {
     public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
         if (state.getBlock() != newState.getBlock()) {
             BlockEntity blockEntity = world.getBlockEntity(pos);
-            if (blockEntity instanceof RoboticArmBlockEntity) {
-                ItemScatterer.spawn(world, pos, (RoboticArmBlockEntity)blockEntity);
+            if (blockEntity instanceof RoboticArmBlockEntity roboticArmBlockEntity) {
+                //ItemScatterer.spawn(world, pos, (RoboticArmBlockEntity)blockEntity);
+
+                for(int i = 0; i < roboticArmBlockEntity.size(); ++i) {
+                    ItemStack stack = roboticArmBlockEntity.getStack(i);
+
+                    NbtCompound stackNbt = stack.getOrCreateNbt();
+                    if(!stackNbt.getBoolean("IsFilterItem")){
+                        ItemScatterer.spawn(world, pos.getX(), pos.getY(), pos.getZ(), stack);
+                    }
+                }
+
                 // update comparators
                 world.updateComparators(pos,this);
             }

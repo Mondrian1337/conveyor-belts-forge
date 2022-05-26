@@ -1,10 +1,10 @@
 package uk.co.cablepost.conveyorbelts.blockEntity;
 
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.screen.ScreenHandler;
@@ -15,9 +15,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
-import uk.co.cablepost.conveyorbelts.ConveyorBelts;
 import uk.co.cablepost.conveyorbelts.block.ConveyorBelt;
 import uk.co.cablepost.conveyorbelts.screenHandler.FilterConveyorBeltScreenHandler;
+import uk.co.cablepost.conveyorbelts.util.ItemFilters;
 
 import java.util.Objects;
 
@@ -137,12 +137,16 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
         blockEntity.updateSlotActuallyEmptyHack();
     }
 
+    public boolean slotStacksMatch(int inputSlot, int filterSlot){
+        return ItemFilters.Filter(getStack(filterSlot), getStack(inputSlot));
+    }
+
     public int getToSlotForFilter(){
         if(
                 getStack(4).isEmpty() && getStack(5).isEmpty() ||
                 (
-                        getStack(1).isItemEqual(getStack(4)) &&
-                        getStack(1).isItemEqual(getStack(5))
+                        slotStacksMatch(1, 4) &&
+                        slotStacksMatch(1, 5)
                 )
         ) {
             //both filters are empty or both match input, could go either way
@@ -170,11 +174,11 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
             return -2;//not clogged, just backed up
         }
 
-        if(getStack(1).isItemEqual(getStack(4))){
+        if(slotStacksMatch(1, 4)){
             return 2;
         }
 
-        if(getStack(1).isItemEqual(getStack(5))){
+        if(slotStacksMatch(1, 5)){
             return 3;
         }
 
@@ -214,5 +218,10 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
             return false;
         }
         return true;
+    }
+
+    @Override
+    public int[] getAvailableSlots(Direction side) {
+        return new int[] { 0, 1, 2, 3 };
     }
 }

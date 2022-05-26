@@ -1,13 +1,20 @@
 package uk.co.cablepost.conveyorbelts.screenHandler;
 
+import dev.latvian.mods.itemfilters.item.BaseFilterItem;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
+import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.util.registry.Registry;
 import uk.co.cablepost.conveyorbelts.ConveyorBelts;
+import uk.co.cablepost.conveyorbelts.util.ItemFilters;
+
+import java.util.Objects;
 
 public class FilterConveyorBeltScreenHandler extends ScreenHandler {
     public Inventory inventory;
@@ -64,8 +71,21 @@ public class FilterConveyorBeltScreenHandler extends ScreenHandler {
     // Shift + Player Inv Slot
     @Override
     public ItemStack transferSlot(PlayerEntity player, int invSlot) {
-        ItemStack newStack = ItemStack.EMPTY;
+
         Slot slot = this.slots.get(invSlot);
+
+        if(invSlot == 4 || invSlot == 5){
+            ItemStack stack = slot.getStack();
+            if(stack.isEmpty()){
+                return ItemStack.EMPTY;
+            }
+            NbtCompound n = stack.getOrCreateNbt();
+            if(n.getBoolean("IsFilterItem")){//If they put the item in prior to this update this will be false
+                return ItemStack.EMPTY;
+            }
+        }
+
+        ItemStack newStack = ItemStack.EMPTY;
         if (slot.hasStack()) {
             ItemStack originalStack = slot.getStack();
             newStack = originalStack.copy();
@@ -73,7 +93,7 @@ public class FilterConveyorBeltScreenHandler extends ScreenHandler {
                 if (!this.insertItem(originalStack, this.inventory.size(), this.slots.size(), true)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (!this.insertItem(originalStack, 0, this.inventory.size(), false)) {
+            } else if (!this.insertItem(originalStack, 0, this.inventory.size() - 2, false)) {//-2 so cant go into last 2 filter slots
                 return ItemStack.EMPTY;
             }
 
@@ -85,5 +105,46 @@ public class FilterConveyorBeltScreenHandler extends ScreenHandler {
         }
 
         return newStack;
+    }
+
+    @Override
+    public void onSlotClick(int slotIndex, int button, SlotActionType actionType, PlayerEntity player) {
+
+        boolean doFilterSet = false;
+
+        if(slotIndex == 4 || slotIndex == 5){
+            Slot slot = this.slots.get(slotIndex);
+
+            ItemStack oldStack = slot.getStack();
+            if(oldStack.isEmpty()){
+                doFilterSet = true;
+            }
+            NbtCompound oldNbt = oldStack.getOrCreateNbt();
+            if(oldNbt.getBoolean("IsFilterItem")){
+                doFilterSet = true;
+            }
+        }
+
+        if(doFilterSet){
+            Slot slot = this.slots.get(slotIndex);
+
+            ItemStack newStack = getCursorStack().copy();
+            //String namespace = Registry.ITEM.getId(newStack.getItem()).getNamespace();
+
+            //if(!Objects.equals(namespace, "itemfilters") && !Objects.equals(namespace, "bbfilters")) {//Filter items keep their NBT
+            if(!ItemFilters.IsFilterItem(newStack)) {//Filter items keep their NBT
+                newStack = new ItemStack(newStack.getItem());//Using the item instead of the item stack to show the user this ignores things like damage, stack size and enchants - for non filter items
+            }
+
+            NbtCompound newNbt = newStack.getOrCreateNbt();
+            newNbt.putBoolean("IsFilterItem", true);
+            newStack.writeNbt(newNbt);
+            slot.setStack(newStack);
+
+            slot.markDirty();
+        }
+        else {
+            super.onSlotClick(slotIndex, button, actionType, player);
+        }
     }
 }

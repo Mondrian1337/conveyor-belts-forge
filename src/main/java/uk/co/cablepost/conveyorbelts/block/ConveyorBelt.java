@@ -5,7 +5,10 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemPlacementContext;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.state.StateManager;
@@ -100,8 +103,21 @@ public class ConveyorBelt extends BlockWithEntity {
     public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
         if (state.getBlock() != newState.getBlock()) {
             BlockEntity blockEntity = world.getBlockEntity(pos);
-            if (blockEntity instanceof ConveyorBeltBlockEntity) {
-                ItemScatterer.spawn(world, pos, (ConveyorBeltBlockEntity)blockEntity);
+            if (blockEntity instanceof ConveyorBeltBlockEntity conveyorBeltBlockEntity) {
+                //---
+
+                //ItemScatterer.spawn(world, pos, (ConveyorBeltBlockEntity)blockEntity);//Replace with the below so does not drop filter items
+                for(int i = 0; i < conveyorBeltBlockEntity.size(); ++i) {
+                    ItemStack stack = conveyorBeltBlockEntity.getStack(i);
+
+                    NbtCompound stackNbt = stack.getOrCreateNbt();
+                    if(!stackNbt.getBoolean("IsFilterItem")){
+                        ItemScatterer.spawn(world, pos.getX(), pos.getY(), pos.getZ(), stack);
+                    }
+                }
+
+                //---
+
                 // update comparators
                 world.updateComparators(pos,this);
             }

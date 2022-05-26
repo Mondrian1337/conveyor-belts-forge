@@ -19,5 +19,8 @@
   "key.conveyorbelts.belt_key": "Invert belt placement direction / Cycle belt elevation type",
   "block.conveyorbelts.wood_robotic_arm": "Wood Robotic Arm",
   "block.conveyorbelts.iron_robotic_arm": "Iron Robotic Arm",
-  "block.conveyorbelts.gold_robotic_arm": "Gold Robotic Arm"
+  "block.conveyorbelts.gold_robotic_arm": "Gold Robotic Arm",
+  "block.conveyorbelts.wood_filter_robotic_arm": "Wood Filtered Robotic Arm",
+  "block.conveyorbelts.iron_filter_robotic_arm": "Iron Filtered Robotic Arm",
+  "block.conveyorbelts.gold_filter_robotic_arm": "Gold Filtered Robotic Arm"
 }

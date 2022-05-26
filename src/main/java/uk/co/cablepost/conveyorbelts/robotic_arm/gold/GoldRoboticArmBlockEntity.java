@@ -8,6 +8,6 @@ import uk.co.cablepost.conveyorbelts.robotic_arm.base.RoboticArmBlockEntity;
 public class GoldRoboticArmBlockEntity extends RoboticArmBlockEntity {
     public GoldRoboticArmBlockEntity(BlockPos pos, BlockState state) {
         super(pos, state, ConveyorBelts.GOLD_ROBOTIC_ARM_BLOCK_ENTITY);
-        this.maxMovementProgress = 10;
+        this.maxMovementProgress = ConveyorBelts.GOLD_ROBOTIC_ARM_SPEED;
     }
 }

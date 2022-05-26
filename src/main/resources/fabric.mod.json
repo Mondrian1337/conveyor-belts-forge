@@ -28,5 +28,9 @@
     "fabricloader": ">=0.13.3",
     "fabric": "*",
     "minecraft": "1.18.2"
+
+  },
+  "suggests": {
+    "itemfilters": ">=1802.2.7-build.27"
   }
 }

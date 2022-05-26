@@ -18,6 +18,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.screen.NamedScreenHandlerFactory;
+import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -45,6 +46,13 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
     public int maxMovementProgress = 1000;
     public boolean actuallyHoldingItem = false;
 
+    public int insertMode = 0;
+
+    public static int INSERT_MODE_NONE = -1;
+    public static int INSERT_MODE_SIDE = 0;
+    public static int INSERT_MODE_TOP = 1;
+    public static int INSERT_MODE_SIDE_TOP = 2;
+
     public RoboticArmBlockEntity(BlockPos pos, BlockState state, BlockEntityType blockEntityType) {
         super(blockEntityType, pos, state);
     }
@@ -56,6 +64,8 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
         tag.putInt("MovementProgress", movementProgress);
         //tag.putInt("MaxMovementProgress", maxMovementProgress);
         tag.putBoolean("ActuallyHoldingItem", actuallyHoldingItem);
+
+        tag.putInt("InsertMode", insertMode);
 
         super.writeNbt(tag);
     }
@@ -71,6 +81,8 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
         //    maxMovementProgress = 100;
         //}
         actuallyHoldingItem = tag.getBoolean("ActuallyHoldingItem");
+
+        insertMode = tag.getInt("InsertMode");
     }
 
     @Nullable
@@ -84,6 +96,30 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
         return createNbt();
     }
 
+    public static int PROPERTY_DELEGATE_SIZE = 1;
+
+    protected final PropertyDelegate propertyDelegate = new PropertyDelegate(){
+        @Override
+        public int get(int index) {
+            if (index == 0) {
+                return insertMode;
+            }
+            return 0;
+        }
+
+        @Override
+        public void set(int index, int value) {
+            if (index == 0) {
+                insertMode = value;
+            }
+        }
+
+        @Override
+        public int size() {
+            return PROPERTY_DELEGATE_SIZE;
+        }
+    };
+
     @Override
     public Text getDisplayName() {
         return new TranslatableText(getCachedState().getBlock().getTranslationKey());
@@ -93,7 +129,7 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
     public ScreenHandler createMenu(int syncId, PlayerInventory inv, PlayerEntity player) {
         //We provide *this* to the screenHandler as our class Implements Inventory
         //Only the Server has the Inventory at the start, this will be synced to the client in the ScreenHandler
-        return new RoboticArmScreenHandler(syncId, inv, this);
+        return new RoboticArmScreenHandler(syncId, inv, this, propertyDelegate);
     }
 
     public static void clientTick(World world, BlockPos pos, BlockState state, RoboticArmBlockEntity blockEntity) {
@@ -130,18 +166,24 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
             int[] outputAvailableSlotsFallback = new int[0];
 
             Direction insertDirection = state.get(RoboticArmBlock.FACING).getOpposite();
+            Direction fallbackInsertDirection = Direction.UP;
 
             if(outputInventory != null) {
-                outputAvailableSlots = IntStream.range(0, outputInventory.size()).toArray();
                 if (outputInventory instanceof SidedInventory si) {
-                    outputAvailableSlots = si.getAvailableSlots(state.get(RoboticArmBlock.FACING).getOpposite());
-                    outputAvailableSlotsFallback = si.getAvailableSlots(Direction.UP);
+                    if(blockEntity.insertMode == RoboticArmBlockEntity.INSERT_MODE_SIDE || blockEntity.insertMode == RoboticArmBlockEntity.INSERT_MODE_SIDE_TOP) {
+                        outputAvailableSlots = si.getAvailableSlots(state.get(RoboticArmBlock.FACING).getOpposite());
+                    }
+                    if(blockEntity.insertMode == RoboticArmBlockEntity.INSERT_MODE_TOP || blockEntity.insertMode == RoboticArmBlockEntity.INSERT_MODE_SIDE_TOP) {
+                        outputAvailableSlotsFallback = si.getAvailableSlots(Direction.UP);
+                    }
 
                     if(outputInventory instanceof ConveyorBeltBlockEntity && !(outputInventory instanceof FilterConveyorBeltBlockEntity)){
                         outputAvailableSlots = new int[0];
                         outputAvailableSlotsFallback = new int[]{1};
-                        insertDirection = Direction.UP;
                     }
+                }
+                else{
+                    outputAvailableSlots = IntStream.range(0, outputInventory.size()).toArray();
                 }
             }
 
@@ -169,7 +211,8 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
                             }
                         }
 
-                        GetCanMoveResp canMove = getCanMove(itemStackToExtract, outputInventory, ArrayUtils.addAll(outputAvailableSlots, outputAvailableSlotsFallback), state, insertDirection);
+                        //GetCanMoveResp canMove = blockEntity.getCanMove(itemStackToExtract, outputInventory, ArrayUtils.addAll(outputAvailableSlots, outputAvailableSlotsFallback), insertDirection);
+                        GetCanMoveResp canMove = blockEntity.getCanMoveMultiple(itemStackToExtract, outputInventory, outputAvailableSlots, outputAvailableSlotsFallback, insertDirection, fallbackInsertDirection);
 
                         if (canMove.canMove > 0 && outputInventory != null) {
                             canMove.canMove = 1;//Take 1 item at a time
@@ -188,7 +231,8 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
             } else {
                 //Try to insert into target
                 //At side then at top
-                GetCanMoveResp canMove = getCanMove(itemStack, outputInventory, ArrayUtils.addAll(outputAvailableSlots, outputAvailableSlotsFallback), state, insertDirection);
+                //GetCanMoveResp canMove = blockEntity.getCanMove(itemStack, outputInventory, ArrayUtils.addAll(outputAvailableSlots, outputAvailableSlotsFallback), insertDirection);
+                GetCanMoveResp canMove = blockEntity.getCanMoveMultiple(itemStack, outputInventory, outputAvailableSlots, outputAvailableSlotsFallback, insertDirection, fallbackInsertDirection);
 
                 if (canMove.canMove > 0 && outputInventory != null) {
                     canMove.canMove = 1;//Place 1 item at a time
@@ -214,7 +258,24 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
         }
     }
 
-    public static GetCanMoveResp getCanMove(ItemStack itemStack, Inventory outputInventory, int[] slots, BlockState state, Direction direction){
+    public GetCanMoveResp getCanMoveMultiple(
+            ItemStack itemStack,
+            Inventory outputInventory,
+            int[] outputAvailableSlots,
+            int[] outputAvailableSlotsFallback,
+            Direction insertDirection,
+            Direction fallbackInsertDirection
+    ){
+        GetCanMoveResp canMove = getCanMove(itemStack, outputInventory, outputAvailableSlots, insertDirection);
+
+        if(canMove.canMove > 0){
+            return canMove;
+        }
+
+        return getCanMove(itemStack, outputInventory, outputAvailableSlotsFallback, fallbackInsertDirection);
+    }
+
+    public GetCanMoveResp getCanMove(ItemStack itemStack, Inventory outputInventory, int[] slots, Direction direction){
 
         if(itemStack.isEmpty()){
             return new GetCanMoveResp();
@@ -328,23 +389,17 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
 
     @Override
     public int[] getAvailableSlots(Direction side) {
-        // Just return an array of all slots
-        int[] result = new int[items.size()];
-        for (int i = 0; i < result.length; i++) {
-            result[i] = i;
-        }
-
-        return result;
+        return new int[]{0};
     }
 
     @Override
     public boolean canInsert(int slot, ItemStack stack, @Nullable Direction dir) {
-        return movementProgress >= maxMovementProgress;
+        return slot == 0 && movementProgress >= maxMovementProgress;
     }
 
     @Override
     public boolean canExtract(int slot, ItemStack stack, Direction dir) {
-        return movementProgress >= maxMovementProgress;
+        return slot == 0 && movementProgress >= maxMovementProgress;
     }
 
     @Override

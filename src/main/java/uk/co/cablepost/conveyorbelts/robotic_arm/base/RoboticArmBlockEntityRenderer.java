@@ -21,8 +21,11 @@ import net.minecraft.util.math.Vec3f;
 import uk.co.cablepost.conveyorbelts.ConveyorBelts;
 import uk.co.cablepost.conveyorbelts.block.ConveyorBelt;
 import uk.co.cablepost.conveyorbelts.client.ConveyorBeltsClient;
+import uk.co.cablepost.conveyorbelts.robotic_arm.gold.GoldFilterRoboticArmBlockEntity;
 import uk.co.cablepost.conveyorbelts.robotic_arm.gold.GoldRoboticArmBlockEntity;
+import uk.co.cablepost.conveyorbelts.robotic_arm.iron.IronFilterRoboticArmBlockEntity;
 import uk.co.cablepost.conveyorbelts.robotic_arm.iron.IronRoboticArmBlockEntity;
+import uk.co.cablepost.conveyorbelts.robotic_arm.wood.WoodFilterRoboticArmBlockEntity;
 import uk.co.cablepost.conveyorbelts.robotic_arm.wood.WoodRoboticArmBlockEntity;
 
 import java.util.Objects;
@@ -41,13 +44,13 @@ public class RoboticArmBlockEntityRenderer<T extends RoboticArmBlockEntity> impl
     public void render(RoboticArmBlockEntity blockEntity, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
 
         if(ARM_MODEL_TEXTURE == null){
-            if(blockEntity instanceof WoodRoboticArmBlockEntity){
+            if(blockEntity instanceof WoodRoboticArmBlockEntity || blockEntity instanceof WoodFilterRoboticArmBlockEntity){
                 ARM_MODEL_TEXTURE = new SpriteIdentifier(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, new Identifier(ConveyorBelts.MOD_ID, "block/wood_robotic_arm_model"));
             }
-            if(blockEntity instanceof IronRoboticArmBlockEntity){
+            if(blockEntity instanceof IronRoboticArmBlockEntity || blockEntity instanceof IronFilterRoboticArmBlockEntity){
                 ARM_MODEL_TEXTURE = new SpriteIdentifier(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, new Identifier(ConveyorBelts.MOD_ID, "block/iron_robotic_arm_model"));
             }
-            if(blockEntity instanceof GoldRoboticArmBlockEntity){
+            if(blockEntity instanceof GoldRoboticArmBlockEntity || blockEntity instanceof GoldFilterRoboticArmBlockEntity){
                 ARM_MODEL_TEXTURE = new SpriteIdentifier(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, new Identifier(ConveyorBelts.MOD_ID, "block/gold_robotic_arm_model"));
             }
         }
