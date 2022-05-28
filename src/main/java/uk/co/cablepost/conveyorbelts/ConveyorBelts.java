@@ -49,6 +49,7 @@ public class ConveyorBelts implements ModInitializer {
     public static final Identifier CYCLE_BELT_ELEVATION_TYPE_PACKET_ID = new Identifier(MOD_ID, "cycle_belt_elevation_type");
 
     public static final Identifier UPDATE_ROBOTIC_ARM_INSERT_MODE_PACKET_ID = new Identifier(MOD_ID, "update_robotic_arm_insert_mode");
+    public static final Identifier UPDATE_FILTER_CONVEYOR_BELT_OUTPUT_DIRECTIONS_MODE_PACKET_ID = new Identifier(MOD_ID, "update_filter_conveyor_belt_output_directions_mode");
 
     //BELT TRANSFER COOL DOWNS
     public static final int WOOD_TRANSFER_COOLDOWN = 30;
@@ -479,5 +480,14 @@ public class ConveyorBelts implements ModInitializer {
             });
         });
 
+        ServerPlayNetworking.registerGlobalReceiver(UPDATE_FILTER_CONVEYOR_BELT_OUTPUT_DIRECTIONS_MODE_PACKET_ID, (server, player, handler, buf, responseSender) -> {
+            int outputDirectionsMode = buf.readVarInt();
+
+            server.executeSync(() -> {
+                if (!player.isSpectator() && player.currentScreenHandler instanceof FilterConveyorBeltScreenHandler screenHandler) {
+                    screenHandler.setOutputDirectionsMode(outputDirectionsMode);
+                }
+            });
+        });
     }
 }

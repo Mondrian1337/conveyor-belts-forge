@@ -12,6 +12,9 @@ import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.state.StateManager;
+import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.state.property.IntProperty;
+import net.minecraft.state.property.Properties;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
@@ -30,8 +33,24 @@ import uk.co.cablepost.conveyorbelts.blockEntity.FilterConveyorBeltBlockEntity;
 import java.util.Objects;
 
 public class FilterConveyorBelt extends ConveyorBelt {
+    public static final IntProperty OUTPUT_MODE = IntProperty.of("outputmode", 0, 2);
+
     public FilterConveyorBelt(Settings settings) {
-        super(settings, false);
+        super(settings, true);
+        this.setDefaultState(
+                this.stateManager.getDefaultState()
+                        .with(ENABLED, true)
+                        .with(FACING, Direction.NORTH)
+                        .with(OUTPUT_MODE, 0)
+        );
+    }
+
+    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+        builder.add(
+                ENABLED,
+                FACING,
+                OUTPUT_MODE
+        );
     }
 
     @Override

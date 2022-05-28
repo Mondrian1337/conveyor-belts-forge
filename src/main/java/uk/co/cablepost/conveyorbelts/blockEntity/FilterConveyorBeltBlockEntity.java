@@ -1,12 +1,14 @@
 package uk.co.cablepost.conveyorbelts.blockEntity;
 
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.block.AbstractFurnaceBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -16,6 +18,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.block.ConveyorBelt;
+import uk.co.cablepost.conveyorbelts.block.FilterConveyorBelt;
 import uk.co.cablepost.conveyorbelts.screenHandler.FilterConveyorBeltScreenHandler;
 import uk.co.cablepost.conveyorbelts.util.ItemFilters;
 
@@ -24,6 +27,11 @@ import java.util.Objects;
 public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
 
     public int lastRoundRobinOutDir = 0;
+
+    public int outputMode = 0;
+    public static int OUTPUT_MODE_NORMAL = 0;
+    public static int OUTPUT_MODE_LEFT_FRONT = 1;
+    public static int OUTPUT_MODE_RIGHT_FRONT = 2;
 
     public FilterConveyorBeltBlockEntity(BlockPos pos, BlockState state, BlockEntityType blockEntityType) {
         super(pos, state, blockEntityType);
@@ -39,6 +47,7 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
         super.writeNbt(tag);
 
         tag.putInt("LastRoundRobinOutDir", lastRoundRobinOutDir);
+        tag.putInt("OutputMode", outputMode);
 
         //return tag;
     }
@@ -48,13 +57,41 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
         super.readNbt(tag);
 
         lastRoundRobinOutDir = tag.getInt("LastRoundRobinOutDir");
+        outputMode = tag.getInt("OutputMode");
     }
+
+    public static int PROPERTY_DELEGATE_SIZE = 1;
+
+    protected final PropertyDelegate propertyDelegate = new PropertyDelegate(){
+        @Override
+        public int get(int index) {
+            if (index == 0) {
+                return outputMode;
+            }
+            return 0;
+        }
+
+        @Override
+        public void set(int index, int value) {
+            if (index == 0) {
+                if(world != null) {
+                    outputMode = value;
+                    world.setBlockState(pos, getCachedState().with(FilterConveyorBelt.OUTPUT_MODE, outputMode), 3);
+                }
+            }
+        }
+
+        @Override
+        public int size() {
+            return PROPERTY_DELEGATE_SIZE;
+        }
+    };
 
     @Override
     public ScreenHandler createMenu(int syncId, PlayerInventory inv, PlayerEntity player) {
         //We provide *this* to the screenHandler as our class Implements Inventory
         //Only the Server has the Inventory at the start, this will be synced to the client in the ScreenHandler
-        return new FilterConveyorBeltScreenHandler(syncId, inv, this);
+        return new FilterConveyorBeltScreenHandler(syncId, inv, this, propertyDelegate);
     }
 
     @Override
@@ -93,10 +130,10 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
 
                 if (i == 2 || i == 3) {//the last slots for left and right directions
                     Direction direction = state.get(ConveyorBelt.FACING);
-                    if (i == 2) {
+                    if (i == 2 && blockEntity.outputMode != OUTPUT_MODE_LEFT_FRONT) {
                         direction = direction.rotateCounterclockwise(Direction.Axis.Y);
                     }
-                    if (i == 3) {
+                    if (i == 3 && blockEntity.outputMode != OUTPUT_MODE_RIGHT_FRONT) {
                         direction = direction.rotateClockwise(Direction.Axis.Y);
                     }
 

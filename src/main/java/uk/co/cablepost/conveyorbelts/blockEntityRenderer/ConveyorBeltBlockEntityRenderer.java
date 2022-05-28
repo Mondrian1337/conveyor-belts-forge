@@ -45,8 +45,8 @@ public class ConveyorBeltBlockEntityRenderer<T extends ConveyorBeltBlockEntity> 
         int forwardSlotsSize = 3;
 
         if(blockEntity instanceof FilterConveyorBeltBlockEntity){
-            forwardSlots = 2;
-            forwardSlotsSize = 4;
+            forwardSlots = 4;
+            forwardSlotsSize = 3;
         }
 
         for(int i = 0; i < forwardSlots; i++) {
@@ -62,10 +62,26 @@ public class ConveyorBeltBlockEntityRenderer<T extends ConveyorBeltBlockEntity> 
 
                 float sidewaysOffset = (float)blockEntity.transferSidewaysOffset[i] / 100f;
 
+                if(blockEntity instanceof FilterConveyorBeltBlockEntity filterConveyorBeltBlockEntity){
+                    if (i == 2 && filterConveyorBeltBlockEntity.outputMode != FilterConveyorBeltBlockEntity.OUTPUT_MODE_LEFT_FRONT) {
+                        renderBeltItem(blockEntity, matrices, vertexConsumers, light, overlay, beltInv.get(2), 0.5f, -getTransferCooldownOffset(blockEntity, 2) / 2);
+                        continue;
+                    }
+                    if (i == 3 && filterConveyorBeltBlockEntity.outputMode != FilterConveyorBeltBlockEntity.OUTPUT_MODE_RIGHT_FRONT) {
+                        renderBeltItem(blockEntity, matrices, vertexConsumers, light, overlay, beltInv.get(3), 0.5f, getTransferCooldownOffset(blockEntity, 3) / 2);
+                        continue;
+                    }
+
+                    if(i >= 2){
+                        //offset += 0.25f;
+                    }
+                }
+
                 renderBeltItem(blockEntity, matrices, vertexConsumers, light, overlay, beltInv.get(i), offset, sidewaysOffset);
             }
         }
 
+        /*
         if(blockEntity instanceof FilterConveyorBeltBlockEntity){
             if (!beltInv.get(2).isEmpty()) {
                 renderBeltItem(blockEntity, matrices, vertexConsumers, light, overlay, beltInv.get(2), 0.5f, -getTransferCooldownOffset(blockEntity, 2) / 2);
@@ -75,6 +91,7 @@ public class ConveyorBeltBlockEntityRenderer<T extends ConveyorBeltBlockEntity> 
                 renderBeltItem(blockEntity, matrices, vertexConsumers, light, overlay, beltInv.get(3), 0.5f, getTransferCooldownOffset(blockEntity, 3) / 2);
             }
         }
+        */
 
         // Mandatory call after GL calls
         matrices.pop();

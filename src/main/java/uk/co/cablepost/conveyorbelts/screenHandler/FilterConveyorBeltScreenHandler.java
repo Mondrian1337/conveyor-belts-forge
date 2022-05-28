@@ -7,17 +7,22 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.screen.ArrayPropertyDelegate;
+import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.util.registry.Registry;
 import uk.co.cablepost.conveyorbelts.ConveyorBelts;
+import uk.co.cablepost.conveyorbelts.blockEntity.FilterConveyorBeltBlockEntity;
+import uk.co.cablepost.conveyorbelts.robotic_arm.base.RoboticArmBlockEntity;
 import uk.co.cablepost.conveyorbelts.util.ItemFilters;
 
 import java.util.Objects;
 
 public class FilterConveyorBeltScreenHandler extends ScreenHandler {
     public Inventory inventory;
+    public PropertyDelegate propertyDelegate;
 
     //This constructor gets called on the client when the server wants it to open the screenHandler,
     //The client will call the other constructor with an empty Inventory and the screenHandler will automatically
@@ -27,15 +32,17 @@ public class FilterConveyorBeltScreenHandler extends ScreenHandler {
     }
 
     public FilterConveyorBeltScreenHandler(int syncId, PlayerInventory playerInventory, int size) {
-        this(syncId, playerInventory, new SimpleInventory(size));
+        this(syncId, playerInventory, new SimpleInventory(size), new ArrayPropertyDelegate(FilterConveyorBeltBlockEntity.PROPERTY_DELEGATE_SIZE));
     }
 
     //This constructor gets called from the BlockEntity on the server without calling the other constructor first, the server knows the inventory of the container
     //and can therefore directly provide it as an argument. This inventory will then be synced to the client.
-    public FilterConveyorBeltScreenHandler(int syncId, PlayerInventory playerInventory, Inventory inventory) {
+    public FilterConveyorBeltScreenHandler(int syncId, PlayerInventory playerInventory, Inventory inventory, PropertyDelegate propertyDelegate) {
         super(ConveyorBelts.FILTER_CONVEYOR_BELT_SCREEN_HANDLER, syncId);
         checkSize(inventory, 6);
         this.inventory = inventory;
+        this.propertyDelegate = propertyDelegate;
+        this.addProperties(this.propertyDelegate);
         //some inventories do custom logic when a player opens it.
         inventory.onOpen(playerInventory.player);
 
@@ -146,5 +153,13 @@ public class FilterConveyorBeltScreenHandler extends ScreenHandler {
         else {
             super.onSlotClick(slotIndex, button, actionType, player);
         }
+    }
+
+    public void setOutputDirectionsMode(int outputDirectionsMode){
+        this.propertyDelegate.set(0, outputDirectionsMode);
+    }
+
+    public int getOutputDirectionsMode(){
+        return this.propertyDelegate.get(0);
     }
 }

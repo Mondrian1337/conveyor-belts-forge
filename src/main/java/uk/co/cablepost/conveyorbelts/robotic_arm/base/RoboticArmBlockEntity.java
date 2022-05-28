@@ -183,7 +183,9 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
                     }
                 }
                 else{
-                    outputAvailableSlots = IntStream.range(0, outputInventory.size()).toArray();
+                    if(blockEntity.insertMode != RoboticArmBlockEntity.INSERT_MODE_NONE) {
+                        outputAvailableSlots = IntStream.range(0, outputInventory.size()).toArray();
+                    }
                 }
             }
 
@@ -327,6 +329,27 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
 
     @Override
     public ItemStack getStack(int slot) {
+        if(slot >= 1) {
+            ItemStack stack = items.get(slot);
+
+            if(stack.isEmpty()){
+                return stack;
+            }
+
+            //VERY hacky
+            NbtCompound nbt = stack.getOrCreateNbt();
+            if(nbt.getBoolean("IsFilterItem")){
+                StackTraceElement[] stackTraceElements = Thread.currentThread().getStackTrace();
+                StackTraceElement calling = stackTraceElements[2];
+                String callingClass = calling.getClassName();
+                //String callingMethod = calling.getMethodName();
+                if(callingClass.equals("dan200.computercraft.shared.util.ItemStorage$InventoryWrapper")) {
+                    //System.out.println(callingMethod);
+                    return ItemStack.EMPTY;
+                }
+            }
+        }
+
         return items.get(slot);
     }
 

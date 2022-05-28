@@ -6,6 +6,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventories;
@@ -25,11 +26,13 @@ import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import org.jetbrains.annotations.Debug;
 import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.block.ConveyorBelt;
 import uk.co.cablepost.conveyorbelts.block.SlopedConveyorBeltUp;
 import uk.co.cablepost.conveyorbelts.screenHandler.ConveyorBeltScreenHandler;
 
+import java.io.Console;
 import java.util.Objects;
 
 public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenHandlerFactory, SidedInventory, Inventory {
@@ -364,6 +367,27 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
 
     @Override
     public ItemStack getStack(int slot) {
+        if(slot >= 4) {
+            ItemStack stack = items.get(slot);
+
+            if(stack.isEmpty()){
+                return stack;
+            }
+
+            //VERY hacky
+            NbtCompound nbt = stack.getOrCreateNbt();
+            if(nbt.getBoolean("IsFilterItem")){
+                StackTraceElement[] stackTraceElements = Thread.currentThread().getStackTrace();
+                StackTraceElement calling = stackTraceElements[2];
+                String callingClass = calling.getClassName();
+                //String callingMethod = calling.getMethodName();
+                if(callingClass.equals("dan200.computercraft.shared.util.ItemStorage$InventoryWrapper")) {
+                    //System.out.println(callingMethod);
+                    return ItemStack.EMPTY;
+                }
+            }
+        }
+
         return items.get(slot);
     }
 
