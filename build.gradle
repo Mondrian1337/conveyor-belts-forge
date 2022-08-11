@@ -123,10 +123,6 @@ curseforge {
         addGameVersion "$minecraft_version"
         addGameVersion "Fabric"
 
-        relations {
-            requiredLibrary 'fabric'
-        }
-
         afterEvaluate {
             mainArtifact(remapJar)
             uploadTask.dependsOn(remapJar)
