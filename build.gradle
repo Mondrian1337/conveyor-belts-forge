@@ -123,13 +123,18 @@ curseforge {
         addGameVersion "$minecraft_version"
         addGameVersion "Fabric"
 
+        relations {
+            requiredDependency 'fabric-api'
+            optionalDependency 'item-filters'
+        }
+
         afterEvaluate {
             mainArtifact(remapJar)
             uploadTask.dependsOn(remapJar)
         }
 
         mainArtifact(jar) {
-            displayName = "Conveyor Belts $project.version for Minecraft $minecraft_version"
+            displayName = "Conveyor Belts $project.version"
         }
     }
 
