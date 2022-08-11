@@ -2,6 +2,7 @@ plugins {
     id 'fabric-loom' version '0.12-SNAPSHOT'
     id 'maven-publish'
     id "systems.manifold.manifold-gradle-plugin" version "0.0.2-alpha"
+    id 'com.matthewprenger.cursegradle' version '1.4.0'
 }
 
 version = project.mod_version
@@ -110,5 +111,33 @@ publishing {
         // Notice: This block does NOT have the same function as the block in the top level.
         // The repositories here will be used for publishing your artifact, not for
         // retrieving dependencies.
+    }
+}
+
+curseforge {
+    apiKey = '[[CF_API]]'
+    project {
+        id = '601907'
+        changelog = 'See https://gitlab.com/billyg270/conveyor-belts/-/commits/master for changes'
+        releaseType = 'release'
+        addGameVersion "$minecraft_version"
+        addGameVersion "Fabric"
+
+        relations {
+            requiredLibrary 'fabric'
+        }
+
+        afterEvaluate {
+            mainArtifact(remapJar)
+            uploadTask.dependsOn(remapJar)
+        }
+
+        mainArtifact(jar) {
+            displayName = "Conveyor Belts $project.version for Minecraft $minecraft_version"
+        }
+    }
+
+    options {
+        forgeGradleIntegration = false
     }
 }
