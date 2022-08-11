@@ -1,17 +1,14 @@
 package uk.co.cablepost.conveyorbelts.robotic_arm.base;
 
 import net.minecraft.block.BlockState;
-import net.minecraft.block.HopperBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.block.entity.Hopper;
 import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SidedInventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.Packet;
@@ -22,21 +19,20 @@ import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
+#if MC_1_18_2
+    import net.minecraft.text.TranslatableText;
+#else
+    import net.minecraft.text.Text;
+#endif
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
-import org.apache.commons.lang3.ArrayUtils;
 import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.blockEntity.ConveyorBeltBlockEntity;
 import uk.co.cablepost.conveyorbelts.blockEntity.FilterConveyorBeltBlockEntity;
 import uk.co.cablepost.conveyorbelts.robotic_arm.base.util.GetCanMoveResp;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
 import java.util.stream.IntStream;
 
 public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHandlerFactory, SidedInventory, Inventory {
@@ -122,7 +118,11 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
 
     @Override
     public Text getDisplayName() {
-        return new TranslatableText(getCachedState().getBlock().getTranslationKey());
+        #if MC_1_18_2
+            return new TranslatableText(getCachedState().getBlock().getTranslationKey());
+        #else
+            return Text.translatable(getCachedState().getBlock().getTranslationKey());
+        #endif
     }
 
     @Override

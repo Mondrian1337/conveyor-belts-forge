@@ -9,9 +9,15 @@ import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityT
 import net.fabricmc.fabric.api.screenhandler.v1.ScreenHandlerRegistry;
 import net.minecraft.block.Material;
 import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.item.*;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.ItemGroup;
+import net.minecraft.item.ItemStack;
 import net.minecraft.screen.ScreenHandlerType;
-import net.minecraft.text.TranslatableText;
+#if MC_1_18_2
+    import net.minecraft.text.TranslatableText;
+#else
+    import net.minecraft.text.Text;
+#endif
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
@@ -36,7 +42,6 @@ import uk.co.cablepost.conveyorbelts.robotic_arm.wood.WoodRoboticArmBlockEntity;
 import uk.co.cablepost.conveyorbelts.screenHandler.ConveyorBeltScreenHandler;
 import uk.co.cablepost.conveyorbelts.screenHandler.FilterConveyorBeltScreenHandler;
 
-import java.util.Dictionary;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -446,11 +451,19 @@ public class ConveyorBelts implements ModInitializer {
             server.executeSync(() -> {
                 invertBeltPlacementOfPlayer.put(player.getUuid(), invert);
                 if(sendChatMessage) {
-                    if (invert) {
-                        player.sendMessage(new TranslatableText("text.conveyorbelts.belt_will_place_away.message").formatted(Formatting.GRAY), false);
-                    } else {
-                        player.sendMessage(new TranslatableText("text.conveyorbelts.belt_will_place_towards.message").formatted(Formatting.GRAY), false);
-                    }
+                    #if MC_1_18_2
+                        if (invert) {
+                            player.sendMessage(new TranslatableText("text.conveyorbelts.belt_will_place_away.message").formatted(Formatting.GRAY), false);
+                        } else {
+                            player.sendMessage(new TranslatableText("text.conveyorbelts.belt_will_place_towards.message").formatted(Formatting.GRAY), false);
+                        }
+                    #else
+                        if (invert) {
+                            player.sendMessage(Text.translatable("text.conveyorbelts.belt_will_place_away.message").formatted(Formatting.GRAY), false);
+                        } else {
+                            player.sendMessage(Text.translatable("text.conveyorbelts.belt_will_place_towards.message").formatted(Formatting.GRAY), false);
+                        }
+                    #endif
                 }
             });
         });

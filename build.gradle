@@ -1,6 +1,7 @@
 plugins {
     id 'fabric-loom' version '0.12-SNAPSHOT'
     id 'maven-publish'
+    id "systems.manifold.manifold-gradle-plugin" version "0.0.2-alpha"
 }
 
 version = project.mod_version
@@ -20,6 +21,8 @@ repositories {
     maven {
         url = "https://maven.saps.dev/minecraft"
     }
+
+    maven { url 'https://oss.sonatype.org/content/repositories/snapshots/' }//manifold
 }
 
 dependencies {
@@ -43,6 +46,9 @@ dependencies {
 
     //modApi("dev.latvian.mods:item-filters-fabric:1802.2.7-build.27"){}
     modCompileOnly "dev.latvian.mods:item-filters-fabric:1802.2.7-build.27"
+
+    annotationProcessor 'systems.manifold:manifold-preprocessor:2022.1.19'
+    testAnnotationProcessor 'systems.manifold:manifold-preprocessor:2022.1.19'
 }
 
 processResources {
