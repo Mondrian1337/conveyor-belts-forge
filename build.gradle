@@ -133,12 +133,13 @@ curseforge {
             uploadTask.dependsOn(remapJar)
         }
 
-        mainArtifact(jar) {
+        mainArtifact(file("${project.buildDir}/libs/${archivesBaseName}-${version}.jar")) {
             displayName = "Conveyor Belts $project.version"
         }
     }
 
     options {
         forgeGradleIntegration = false
+        javaVersionAutoDetect = false
     }
 }
