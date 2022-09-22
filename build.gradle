@@ -115,31 +115,33 @@ publishing {
 }
 
 curseforge {
-    apiKey = '[[CF_API]]'
-    project {
-        id = '601907'
-        changelog = 'See https://gitlab.com/billyg270/conveyor-belts/-/commits/master for changes'
-        releaseType = 'release'
-        addGameVersion "$minecraft_version"
-        addGameVersion "Fabric"
+    if (!project.version.toString().contains('SNAPSHOT')) {
+        apiKey = '[[CF_API]]'
+        project {
+            id = '601907'
+            changelog = 'See https://gitlab.com/billyg270/conveyor-belts/-/commits/master for changes'
+            releaseType = 'release'
+            addGameVersion "$minecraft_version"
+            addGameVersion "Fabric"
 
-        relations {
-            requiredDependency 'fabric-api'
-            optionalDependency 'item-filters'
+            relations {
+                requiredDependency 'fabric-api'
+                optionalDependency 'item-filters'
+            }
+
+            afterEvaluate {
+                mainArtifact(remapJar)
+                uploadTask.dependsOn(remapJar)
+            }
+
+            mainArtifact(file("${project.buildDir}/libs/${archivesBaseName}-${version}.jar")) {
+                displayName = "Conveyor Belts $project.version"
+            }
         }
 
-        afterEvaluate {
-            mainArtifact(remapJar)
-            uploadTask.dependsOn(remapJar)
+        options {
+            forgeGradleIntegration = false
+            javaVersionAutoDetect = false
         }
-
-        mainArtifact(file("${project.buildDir}/libs/${archivesBaseName}-${version}.jar")) {
-            displayName = "Conveyor Belts $project.version"
-        }
-    }
-
-    options {
-        forgeGradleIntegration = false
-        javaVersionAutoDetect = false
     }
 }
