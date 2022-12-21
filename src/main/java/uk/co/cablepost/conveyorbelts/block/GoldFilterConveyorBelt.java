@@ -1,5 +1,6 @@
 package uk.co.cablepost.conveyorbelts.block;
 
+import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
@@ -13,7 +14,7 @@ import uk.co.cablepost.conveyorbelts.ConveyorBelts;
 import uk.co.cablepost.conveyorbelts.blockEntity.GoldFilterConveyorBeltBlockEntity;
 
 public class GoldFilterConveyorBelt extends FilterConveyorBelt{
-    public GoldFilterConveyorBelt(Settings settings) {
+    public GoldFilterConveyorBelt(AbstractBlock.Settings settings) {
         super(settings);
     }
 

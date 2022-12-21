@@ -20,9 +20,6 @@ import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
-#if MC_1_18_2
-    import net.minecraft.text.TranslatableText;
-#endif
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -94,11 +91,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
 
     @Override
     public Text getDisplayName() {
-        #if MC_1_18_2
-            return new TranslatableText(getCachedState().getBlock().getTranslationKey());
-        #else
-            return Text.translatable(getCachedState().getBlock().getTranslationKey());
-        #endif
+        return Text.translatable(getCachedState().getBlock().getTranslationKey());
     }
 
     @Override

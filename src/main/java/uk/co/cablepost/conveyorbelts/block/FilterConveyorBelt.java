@@ -4,20 +4,10 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityTicker;
-import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.state.StateManager;
-import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.IntProperty;
-import net.minecraft.state.property.Properties;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -26,11 +16,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import org.jetbrains.annotations.Nullable;
-import uk.co.cablepost.conveyorbelts.ConveyorBelts;
 import uk.co.cablepost.conveyorbelts.blockEntity.FilterConveyorBeltBlockEntity;
-
-import java.util.Objects;
 
 public class FilterConveyorBelt extends ConveyorBelt {
     public static final IntProperty OUTPUT_MODE = IntProperty.of("outputmode", 0, 2);
@@ -71,6 +57,7 @@ public class FilterConveyorBelt extends ConveyorBelt {
         float f = 0.0F;
 
         for(int j = 0; j < 4; ++j) {
+            assert blockEntity != null;
             ItemStack itemStack = blockEntity.getStack(j);
             if (!itemStack.isEmpty()) {
                 f += (float)itemStack.getCount() / (float)Math.min(blockEntity.getMaxCountPerStack(), itemStack.getMaxCount());

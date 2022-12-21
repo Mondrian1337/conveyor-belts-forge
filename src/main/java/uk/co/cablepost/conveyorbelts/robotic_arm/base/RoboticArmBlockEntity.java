@@ -19,11 +19,6 @@ import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
-#if MC_1_18_2
-    import net.minecraft.text.TranslatableText;
-#else
-    import net.minecraft.text.Text;
-#endif
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -40,6 +35,7 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
 
     public int movementProgress = 0;
     public int maxMovementProgress = 1000;
+    public int maxStackSize = 1;
     public boolean actuallyHoldingItem = false;
 
     public int insertMode = 0;
@@ -118,11 +114,7 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
 
     @Override
     public Text getDisplayName() {
-        #if MC_1_18_2
-            return new TranslatableText(getCachedState().getBlock().getTranslationKey());
-        #else
-            return Text.translatable(getCachedState().getBlock().getTranslationKey());
-        #endif
+        return Text.translatable(getCachedState().getBlock().getTranslationKey());
     }
 
     @Override
@@ -217,7 +209,7 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
                         GetCanMoveResp canMove = blockEntity.getCanMoveMultiple(itemStackToExtract, outputInventory, outputAvailableSlots, outputAvailableSlotsFallback, insertDirection, fallbackInsertDirection);
 
                         if (canMove.canMove > 0 && outputInventory != null) {
-                            canMove.canMove = 1;//Take 1 item at a time
+                            canMove.canMove = Math.min(canMove.canMove, blockEntity.maxStackSize);//Take 1 item at a time
 
                             ItemStack itemStackTaken = itemStackToExtract.copy();
                             itemStackTaken.setCount(canMove.canMove);
@@ -237,7 +229,7 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
                 GetCanMoveResp canMove = blockEntity.getCanMoveMultiple(itemStack, outputInventory, outputAvailableSlots, outputAvailableSlotsFallback, insertDirection, fallbackInsertDirection);
 
                 if (canMove.canMove > 0 && outputInventory != null) {
-                    canMove.canMove = 1;//Place 1 item at a time
+                    canMove.canMove = Math.min(canMove.canMove, blockEntity.maxStackSize);//Place 1 item at a time
 
 
                     ItemStack insertedStack = canMove.itemStackToInsertOn.isEmpty() ? itemStack.copy() : canMove.itemStackToInsertOn.copy();

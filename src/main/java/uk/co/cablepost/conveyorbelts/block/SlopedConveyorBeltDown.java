@@ -1,5 +1,6 @@
 package uk.co.cablepost.conveyorbelts.block;
 
+import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.BlockEntity;
@@ -22,7 +23,7 @@ import uk.co.cablepost.conveyorbelts.client.ConveyorBeltsClient;
 import java.util.Objects;
 
 public class SlopedConveyorBeltDown extends SlopedConveyorBeltUp {
-    public SlopedConveyorBeltDown(Settings settings) {
+    public SlopedConveyorBeltDown(AbstractBlock.Settings settings) {
         super(settings);
     }
 

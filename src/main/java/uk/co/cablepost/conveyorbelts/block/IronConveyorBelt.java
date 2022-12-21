@@ -1,5 +1,6 @@
 package uk.co.cablepost.conveyorbelts.block;
 
+import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
@@ -12,11 +13,10 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.ConveyorBelts;
 import uk.co.cablepost.conveyorbelts.blockEntity.IronConveyorBeltBlockEntity;
-import uk.co.cablepost.conveyorbelts.blockEntity.WoodConveyorBeltBlockEntity;
 
 public class IronConveyorBelt extends ConveyorBelt{
 
-    public IronConveyorBelt(Settings settings) {
+    public IronConveyorBelt(AbstractBlock.Settings settings) {
         super(settings, false);
     }
 

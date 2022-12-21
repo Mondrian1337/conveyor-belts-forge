@@ -13,11 +13,7 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.ScreenHandlerType;
-#if MC_1_18_2
-    import net.minecraft.text.TranslatableText;
-#else
-    import net.minecraft.text.Text;
-#endif
+import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
@@ -35,6 +31,10 @@ import uk.co.cablepost.conveyorbelts.robotic_arm.iron.IronFilterRoboticArmBlock;
 import uk.co.cablepost.conveyorbelts.robotic_arm.iron.IronFilterRoboticArmBlockEntity;
 import uk.co.cablepost.conveyorbelts.robotic_arm.iron.IronRoboticArmBlock;
 import uk.co.cablepost.conveyorbelts.robotic_arm.iron.IronRoboticArmBlockEntity;
+import uk.co.cablepost.conveyorbelts.robotic_arm.netherite.NetheriteFilterRoboticArmBlock;
+import uk.co.cablepost.conveyorbelts.robotic_arm.netherite.NetheriteFilterRoboticArmBlockEntity;
+import uk.co.cablepost.conveyorbelts.robotic_arm.netherite.NetheriteRoboticArmBlock;
+import uk.co.cablepost.conveyorbelts.robotic_arm.netherite.NetheriteRoboticArmBlockEntity;
 import uk.co.cablepost.conveyorbelts.robotic_arm.wood.WoodFilterRoboticArmBlock;
 import uk.co.cablepost.conveyorbelts.robotic_arm.wood.WoodFilterRoboticArmBlockEntity;
 import uk.co.cablepost.conveyorbelts.robotic_arm.wood.WoodRoboticArmBlock;
@@ -73,8 +73,9 @@ public class ConveyorBelts implements ModInitializer {
 
     //ROBOTIC ARM MAX PROGRESS (SPEEDS)
     public static final int WOOD_ROBOTIC_ARM_SPEED = 100;
-    public static final int IRON_ROBOTIC_ARM_SPEED = 25;
-    public static final int GOLD_ROBOTIC_ARM_SPEED = 10;
+    public static final int IRON_ROBOTIC_ARM_SPEED = 10;
+    public static final int GOLD_ROBOTIC_ARM_SPEED = 6;
+    public static final int NETHERITE_ROBOTIC_ARM_SPEED = 6;
 
     //BELT BLOCKS
 
@@ -147,8 +148,8 @@ public class ConveyorBelts implements ModInitializer {
     public static BlockEntityType<GoldFilterConveyorBeltBlockEntity> GOLD_FILTER_CONVEYOR_BELT_BLOCK_ENTITY;
 
     //BELT SCREENS
-    public static final ScreenHandlerType<ConveyorBeltScreenHandler> CONVEYOR_BELT_SCREEN_HANDLER = ScreenHandlerRegistry.registerSimple(new Identifier(MOD_ID, "conveyor_belt_screen"), ConveyorBeltScreenHandler::new);
-    public static final ScreenHandlerType<FilterConveyorBeltScreenHandler> FILTER_CONVEYOR_BELT_SCREEN_HANDLER = ScreenHandlerRegistry.registerSimple(new Identifier(MOD_ID, "filter_conveyor_belt_screen"), FilterConveyorBeltScreenHandler::new);
+    public static final ScreenHandlerType<ConveyorBeltScreenHandler> CONVEYOR_BELT_SCREEN_HANDLER = Registry.register(Registry.SCREEN_HANDLER, new Identifier(MOD_ID, "conveyor_belt_screen"), new ScreenHandlerType<>(ConveyorBeltScreenHandler::new));
+    public static final ScreenHandlerType<FilterConveyorBeltScreenHandler> FILTER_CONVEYOR_BELT_SCREEN_HANDLER = Registry.register(Registry.SCREEN_HANDLER, new Identifier(MOD_ID, "filter_conveyor_belt_screen"), new ScreenHandlerType<>(FilterConveyorBeltScreenHandler::new));
 
     //=== ROBOTIC ARMS ===
     //--- Wood ---
@@ -160,10 +161,16 @@ public class ConveyorBelts implements ModInitializer {
     public IronRoboticArmBlock IRON_ROBOTIC_ARM = new IronRoboticArmBlock(FabricBlockSettings.of(Material.METAL).strength(1.4f));
     public static final Identifier IRON_ROBOTIC_ARM_IDENTIFIER = new Identifier(MOD_ID, "iron_robotic_arm");
     public static BlockEntityType<IronRoboticArmBlockEntity> IRON_ROBOTIC_ARM_BLOCK_ENTITY;
+
     //--- Gold ---
     public GoldRoboticArmBlock GOLD_ROBOTIC_ARM = new GoldRoboticArmBlock(FabricBlockSettings.of(Material.METAL).strength(1.4f));
     public static final Identifier GOLD_ROBOTIC_ARM_IDENTIFIER = new Identifier(MOD_ID, "gold_robotic_arm");
     public static BlockEntityType<GoldRoboticArmBlockEntity> GOLD_ROBOTIC_ARM_BLOCK_ENTITY;
+
+    //--- Netherite ---
+    public NetheriteRoboticArmBlock NETHERITE_ROBOTIC_ARM = new NetheriteRoboticArmBlock(FabricBlockSettings.of(Material.METAL).strength(1.4f));
+    public static final Identifier NETHERITE_ROBOTIC_ARM_IDENTIFIER = new Identifier(MOD_ID, "netherite_robotic_arm");
+    public static BlockEntityType<NetheriteRoboticArmBlockEntity> NETHERITE_ROBOTIC_ARM_BLOCK_ENTITY;
 
     //--- Wood Filter ---
     public WoodFilterRoboticArmBlock WOOD_FILTER_ROBOTIC_ARM = new WoodFilterRoboticArmBlock(FabricBlockSettings.of(Material.METAL).strength(1.4f));
@@ -180,9 +187,14 @@ public class ConveyorBelts implements ModInitializer {
     public static final Identifier GOLD_FILTER_ROBOTIC_ARM_IDENTIFIER = new Identifier(MOD_ID, "gold_filter_robotic_arm");
     public static BlockEntityType<GoldFilterRoboticArmBlockEntity> GOLD_FILTER_ROBOTIC_ARM_BLOCK_ENTITY;
 
+    //--- Netherite Filter ---
+    public NetheriteFilterRoboticArmBlock NETHERITE_FILTER_ROBOTIC_ARM = new NetheriteFilterRoboticArmBlock(FabricBlockSettings.of(Material.METAL).strength(1.4f));
+    public static final Identifier NETHERITE_FILTER_ROBOTIC_ARM_IDENTIFIER = new Identifier(MOD_ID, "netherite_filter_robotic_arm");
+    public static BlockEntityType<NetheriteFilterRoboticArmBlockEntity> NETHERITE_FILTER_ROBOTIC_ARM_BLOCK_ENTITY;
+
     //--- Screens ---
-    public static final ScreenHandlerType<RoboticArmScreenHandler> ROBOTIC_ARM_SCREEN_HANDLER = ScreenHandlerRegistry.registerSimple(new Identifier(MOD_ID, "robotic_arm_screen"), RoboticArmScreenHandler::new);
-    public static final ScreenHandlerType<FilterRoboticArmScreenHandler> FILTER_ROBOTIC_ARM_SCREEN_HANDLER = ScreenHandlerRegistry.registerSimple(new Identifier(MOD_ID, "filter_robotic_arm_screen"), FilterRoboticArmScreenHandler::new);
+    public static final ScreenHandlerType<RoboticArmScreenHandler> ROBOTIC_ARM_SCREEN_HANDLER = Registry.register(Registry.SCREEN_HANDLER, new Identifier(MOD_ID, "robotic_arm_screen"), new ScreenHandlerType<>(RoboticArmScreenHandler::new));
+    public static final ScreenHandlerType<FilterRoboticArmScreenHandler> FILTER_ROBOTIC_ARM_SCREEN_HANDLER = Registry.register(Registry.SCREEN_HANDLER, new Identifier(MOD_ID, "filter_robotic_arm_screen"), new ScreenHandlerType<>(FilterRoboticArmScreenHandler::new));
 
 
     public static final ItemGroup ITEM_GROUP = FabricItemGroupBuilder.build(
@@ -403,6 +415,19 @@ public class ConveyorBelts implements ModInitializer {
         Registry.register(Registry.BLOCK, GOLD_ROBOTIC_ARM_IDENTIFIER, GOLD_ROBOTIC_ARM);
         Registry.register(Registry.ITEM, GOLD_ROBOTIC_ARM_IDENTIFIER, new BlockItem(GOLD_ROBOTIC_ARM, new FabricItemSettings().group(ITEM_GROUP)));
 
+        //Netherite
+        NETHERITE_ROBOTIC_ARM_BLOCK_ENTITY = Registry.register(
+                Registry.BLOCK_ENTITY_TYPE,
+                NETHERITE_ROBOTIC_ARM_IDENTIFIER,
+                FabricBlockEntityTypeBuilder.create(
+                        NetheriteRoboticArmBlockEntity::new,
+                        NETHERITE_ROBOTIC_ARM
+                ).build(null)
+        );
+
+        Registry.register(Registry.BLOCK, NETHERITE_ROBOTIC_ARM_IDENTIFIER, NETHERITE_ROBOTIC_ARM);
+        Registry.register(Registry.ITEM, NETHERITE_ROBOTIC_ARM_IDENTIFIER, new BlockItem(NETHERITE_ROBOTIC_ARM, new FabricItemSettings().group(ITEM_GROUP)));
+
         //Wood Filter
         WOOD_FILTER_ROBOTIC_ARM_BLOCK_ENTITY = Registry.register(
                 Registry.BLOCK_ENTITY_TYPE,
@@ -442,6 +467,19 @@ public class ConveyorBelts implements ModInitializer {
         Registry.register(Registry.BLOCK, GOLD_FILTER_ROBOTIC_ARM_IDENTIFIER, GOLD_FILTER_ROBOTIC_ARM);
         Registry.register(Registry.ITEM, GOLD_FILTER_ROBOTIC_ARM_IDENTIFIER, new BlockItem(GOLD_FILTER_ROBOTIC_ARM, new FabricItemSettings().group(ITEM_GROUP)));
 
+        //Netherite Filter
+        NETHERITE_FILTER_ROBOTIC_ARM_BLOCK_ENTITY = Registry.register(
+                Registry.BLOCK_ENTITY_TYPE,
+                NETHERITE_FILTER_ROBOTIC_ARM_IDENTIFIER,
+                FabricBlockEntityTypeBuilder.create(
+                        NetheriteFilterRoboticArmBlockEntity::new,
+                        NETHERITE_FILTER_ROBOTIC_ARM
+                ).build(null)
+        );
+
+        Registry.register(Registry.BLOCK, NETHERITE_FILTER_ROBOTIC_ARM_IDENTIFIER, NETHERITE_FILTER_ROBOTIC_ARM);
+        Registry.register(Registry.ITEM, NETHERITE_FILTER_ROBOTIC_ARM_IDENTIFIER, new BlockItem(NETHERITE_FILTER_ROBOTIC_ARM, new FabricItemSettings().group(ITEM_GROUP)));
+
         //=== PACKETS ===
 
         ServerPlayNetworking.registerGlobalReceiver(UPDATE_INVERT_BELT_PLACEMENT_PACKET_ID, (server, player, handler, buf, responseSender) -> {
@@ -451,19 +489,11 @@ public class ConveyorBelts implements ModInitializer {
             server.executeSync(() -> {
                 invertBeltPlacementOfPlayer.put(player.getUuid(), invert);
                 if(sendChatMessage) {
-                    #if MC_1_18_2
-                        if (invert) {
-                            player.sendMessage(new TranslatableText("text.conveyorbelts.belt_will_place_away.message").formatted(Formatting.GRAY), false);
-                        } else {
-                            player.sendMessage(new TranslatableText("text.conveyorbelts.belt_will_place_towards.message").formatted(Formatting.GRAY), false);
-                        }
-                    #else
-                        if (invert) {
-                            player.sendMessage(Text.translatable("text.conveyorbelts.belt_will_place_away.message").formatted(Formatting.GRAY), false);
-                        } else {
-                            player.sendMessage(Text.translatable("text.conveyorbelts.belt_will_place_towards.message").formatted(Formatting.GRAY), false);
-                        }
-                    #endif
+                    if (invert) {
+                        player.sendMessage(Text.translatable("text.conveyorbelts.belt_will_place_away.message").formatted(Formatting.GRAY), false);
+                    } else {
+                        player.sendMessage(Text.translatable("text.conveyorbelts.belt_will_place_towards.message").formatted(Formatting.GRAY), false);
+                    }
                 }
             });
         });

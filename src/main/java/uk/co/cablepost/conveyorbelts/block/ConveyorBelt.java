@@ -14,11 +14,7 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.Properties;
-#if MC_1_18_2
-    import net.minecraft.text.TranslatableText;
-#else
-    import net.minecraft.text.Text;
-#endif
+import net.minecraft.text.Text;
 import net.minecraft.util.*;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -148,11 +144,7 @@ public class ConveyorBelt extends BlockWithEntity {
     public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if(player.getStackInHand(Hand.MAIN_HAND).getItem() instanceof ConveyorBeltBockItem || player.getStackInHand(Hand.OFF_HAND).getItem() instanceof ConveyorBeltBockItem){
             //Holding a belt
-            #if MC_1_18_2
-                player.sendMessage(new TranslatableText("text.conveyorbelts.belt_place_on_belt.message").formatted(Formatting.GRAY), true);
-            #else
-                player.sendMessage(Text.translatable("text.conveyorbelts.belt_place_on_belt.message").formatted(Formatting.GRAY), true);
-            #endif
+            player.sendMessage(Text.translatable("text.conveyorbelts.belt_place_on_belt.message").formatted(Formatting.GRAY), true);
 
             return ActionResult.PASS;//Allow placing of belt on this without shifting
         }
@@ -203,10 +195,12 @@ public class ConveyorBelt extends BlockWithEntity {
 
         if(entity instanceof LivingEntity){
             LivingEntity le = (LivingEntity)entity;
-            Direction direction = state.get(ConveyorBelt.FACING);
-            Vec3i vectorI = direction.getVector();
-            Vec3d vector = new Vec3d(vectorI.getX(), vectorI.getY(), vectorI.getZ());
-            moveEntityOn(vector, le);
+            if(!le.isSneaking()) {
+                Direction direction = state.get(ConveyorBelt.FACING);
+                Vec3i vectorI = direction.getVector();
+                Vec3d vector = new Vec3d(vectorI.getX(), vectorI.getY(), vectorI.getZ());
+                moveEntityOn(vector, le);
+            }
         }
 
         super.onSteppedOn(world, pos, state, entity);

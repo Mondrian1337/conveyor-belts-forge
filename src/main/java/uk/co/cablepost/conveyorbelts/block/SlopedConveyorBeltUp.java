@@ -31,7 +31,7 @@ public class SlopedConveyorBeltUp extends ConveyorBelt {
         HALF =  Properties.DOUBLE_BLOCK_HALF;
     }
 
-    public SlopedConveyorBeltUp(Settings settings) {
+    public SlopedConveyorBeltUp(AbstractBlock.Settings settings) {
         super(settings, true);
         this.setDefaultState(
                 this.stateManager.getDefaultState()

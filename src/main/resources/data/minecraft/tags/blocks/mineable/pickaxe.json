@@ -12,6 +12,8 @@
     "conveyorbelts:gold_sloped_conveyor_belt_down",
     "conveyorbelts:gold_filter_conveyor_belt",
     "conveyorbelts:gold_robotic_arm",
-    "conveyorbelts:gold_filter_robotic_arm"
+    "conveyorbelts:gold_filter_robotic_arm",
+    "conveyorbelts:netherite_robotic_arm",
+    "conveyorbelts:netherite_filter_robotic_arm"
   ]
 }

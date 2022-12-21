@@ -1,5 +1,6 @@
 package uk.co.cablepost.conveyorbelts.block;
 
+import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
@@ -15,7 +16,7 @@ import uk.co.cablepost.conveyorbelts.blockEntity.IronSlopedConveyorBeltUpBlockEn
 import uk.co.cablepost.conveyorbelts.blockEntity.WoodSlopedConveyorBeltUpBlockEntity;
 
 public class WoodSlopedConveyorBeltUp extends SlopedConveyorBeltUp {
-    public WoodSlopedConveyorBeltUp(Settings settings) {
+    public WoodSlopedConveyorBeltUp(AbstractBlock.Settings settings) {
         super(settings);
     }
 
