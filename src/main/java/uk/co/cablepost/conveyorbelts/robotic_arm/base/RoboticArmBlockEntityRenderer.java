@@ -10,16 +10,16 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
-import net.minecraft.client.render.model.json.ModelTransformation;
+import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3f;
+import net.minecraft.util.math.RotationAxis;
+import org.joml.Vector3f;
 import uk.co.cablepost.conveyorbelts.ConveyorBelts;
-import uk.co.cablepost.conveyorbelts.block.ConveyorBelt;
 import uk.co.cablepost.conveyorbelts.client.ConveyorBeltsClient;
 import uk.co.cablepost.conveyorbelts.robotic_arm.gold.GoldFilterRoboticArmBlockEntity;
 import uk.co.cablepost.conveyorbelts.robotic_arm.gold.GoldRoboticArmBlockEntity;
@@ -63,7 +63,7 @@ public class RoboticArmBlockEntityRenderer<T extends RoboticArmBlockEntity> impl
         matrices.push();
 
         matrices.translate(0.5, 1.5, 0.5);
-        matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(180));
+        matrices.multiply(RotationAxis.of(new Vector3f(1, 0, 0)).rotationDegrees(180));
 
         Direction facing = blockEntity.getCachedState().get(RoboticArmBlock.FACING);
 
@@ -138,12 +138,16 @@ public class RoboticArmBlockEntityRenderer<T extends RoboticArmBlockEntity> impl
             boolean hasDepth = Objects.requireNonNull(MinecraftClient.getInstance().getItemRenderer().getModels().getModel(itemStack.getItem())).hasDepth();
 
             matrices.translate(0, 1.5f, 0);
-            matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(shoulderYaw));
-            matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(arm1pitch));
+            //matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(shoulderYaw));
+            matrices.multiply(RotationAxis.of(new Vector3f(0, 1, 0)).rotationDegrees(shoulderYaw));
+            //matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(arm1pitch));
+            matrices.multiply(RotationAxis.of(new Vector3f(1, 0, 0)).rotationDegrees(arm1pitch));
             matrices.translate(0, -0.7, 0);
-            matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(elbowPitch));
+            //matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(elbowPitch));
+            matrices.multiply(RotationAxis.of(new Vector3f(1, 0, 0)).rotationDegrees(elbowPitch));
             matrices.translate(0, -0.8, 0);
-            matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(90));
+            //matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(90));
+            matrices.multiply(RotationAxis.of(new Vector3f(1, 0, 0)).rotationDegrees(90));
 
             if(hasDepth){
                 matrices.translate(0, -0.07f, 0.05f);
@@ -155,7 +159,7 @@ public class RoboticArmBlockEntityRenderer<T extends RoboticArmBlockEntity> impl
             }
 
 
-            MinecraftClient.getInstance().getItemRenderer().renderItem(itemStack, ModelTransformation.Mode.GROUND, light, overlay, matrices, vertexConsumers, 0);
+            MinecraftClient.getInstance().getItemRenderer().renderItem(itemStack, ModelTransformationMode.GROUND, light, overlay, matrices, vertexConsumers, blockEntity.getWorld(), 0);
         }
 
         matrices.pop();

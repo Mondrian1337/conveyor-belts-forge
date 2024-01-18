@@ -53,7 +53,7 @@ public class RoboticArmBlock extends BlockWithEntity {
     }
 
     public BlockState getPlacementState(ItemPlacementContext ctx) {
-        Direction facing = ctx.getPlayerFacing().getOpposite();
+        Direction facing = ctx.getHorizontalPlayerFacing().getOpposite();
         PlayerEntity player = ctx.getPlayer();
 
         if(player == null){

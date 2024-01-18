@@ -47,12 +47,12 @@ public class FilterRoboticArmScreenHandler extends RoboticArmScreenHandler {
     }
 
     @Override
-    public ItemStack transferSlot(PlayerEntity player, int invSlot) {
+    public ItemStack quickMove(PlayerEntity player, int invSlot) {
         if (invSlot == 1) {
             return ItemStack.EMPTY;
         }
 
-        return super.transferSlot(player, invSlot);
+        return super.quickMove(player, invSlot);
     }
 
     @Override

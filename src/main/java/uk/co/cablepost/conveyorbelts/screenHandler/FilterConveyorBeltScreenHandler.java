@@ -12,10 +12,8 @@ import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.screen.slot.SlotActionType;
-import net.minecraft.util.registry.Registry;
 import uk.co.cablepost.conveyorbelts.ConveyorBelts;
 import uk.co.cablepost.conveyorbelts.blockEntity.FilterConveyorBeltBlockEntity;
-import uk.co.cablepost.conveyorbelts.robotic_arm.base.RoboticArmBlockEntity;
 import uk.co.cablepost.conveyorbelts.util.ItemFilters;
 
 import java.util.Objects;
@@ -77,7 +75,7 @@ public class FilterConveyorBeltScreenHandler extends ScreenHandler {
 
     // Shift + Player Inv Slot
     @Override
-    public ItemStack transferSlot(PlayerEntity player, int invSlot) {
+    public ItemStack quickMove(PlayerEntity player, int invSlot) {
 
         Slot slot = this.slots.get(invSlot);
 

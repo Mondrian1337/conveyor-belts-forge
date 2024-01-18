@@ -164,7 +164,7 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
                     } else if (toSlot == -1) {
                         //can't go either way due to filters, is jammed
                         if (world.getTime() % 20 == 0) {
-                            world.playSound(null, pos.getX(), pos.getY(), pos.getZ(), SoundEvents.BLOCK_NOTE_BLOCK_DIDGERIDOO, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                            world.playSound(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.BLOCK_NOTE_BLOCK_DIDGERIDOO.value(), SoundCategory.BLOCKS, 1.0F, 1.0F, true);
                         }
                     }
                 }

@@ -60,8 +60,7 @@ public class ConveyorBelt extends BlockWithEntity {
     }
 
     public BlockState getPlacementState(ItemPlacementContext ctx) {
-        Direction side = ctx.getSide();
-        Direction facing = ctx.getPlayerFacing().getOpposite();
+        Direction facing = ctx.getHorizontalPlayerFacing().getOpposite();
         PlayerEntity player = ctx.getPlayer();
 
         if(player == null){

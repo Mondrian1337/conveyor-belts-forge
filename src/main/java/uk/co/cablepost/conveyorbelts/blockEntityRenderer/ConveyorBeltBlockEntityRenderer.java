@@ -5,12 +5,14 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
-import net.minecraft.client.render.model.json.ModelTransformation;
+import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3f;
+import net.minecraft.util.math.RotationAxis;
+import net.minecraft.util.math.Vec3d;
+import org.joml.Vector3f;
 import uk.co.cablepost.conveyorbelts.block.ConveyorBelt;
 import uk.co.cablepost.conveyorbelts.block.SlopedConveyorBeltUp;
 import uk.co.cablepost.conveyorbelts.blockEntity.ConveyorBeltBlockEntity;
@@ -51,7 +53,6 @@ public class ConveyorBeltBlockEntityRenderer<T extends ConveyorBeltBlockEntity> 
 
         for(int i = 0; i < forwardSlots; i++) {
             if (!beltInv.get(i).isEmpty()) {
-
                 float cooldownOffset = getTransferCooldownOffset(blockEntity, i);
                 float offset =
                         (
@@ -77,7 +78,9 @@ public class ConveyorBeltBlockEntityRenderer<T extends ConveyorBeltBlockEntity> 
                     }
                 }
 
-                renderBeltItem(blockEntity, matrices, vertexConsumers, light, overlay, beltInv.get(i), offset, sidewaysOffset);
+                matrices.push();
+                renderBeltItem(blockEntity, matrices, vertexConsumers, light, overlay, beltInv.get(i), Math.min(offset, 1f), sidewaysOffset);
+                matrices.pop();
             }
         }
 
@@ -105,7 +108,7 @@ public class ConveyorBeltBlockEntityRenderer<T extends ConveyorBeltBlockEntity> 
         Direction facing = blockEntity.getCachedState().get(ConveyorBelt.FACING);
 
         // Move the item
-        Vec3f translated = new Vec3f();
+        Vec3d translated = new Vec3d(0, 0, 0);
 
         boolean hasDepth = Objects.requireNonNull(MinecraftClient.getInstance().getItemRenderer().getModels().getModel(itemStack.getItem())).hasDepth();
 
@@ -126,55 +129,65 @@ public class ConveyorBeltBlockEntityRenderer<T extends ConveyorBeltBlockEntity> 
         }
 
         if (facing == Direction.NORTH) {
-            translated = new Vec3f(0.5f + sidewaysOffset, height, 1 - offset);
+            translated = new Vec3d(0.5f + sidewaysOffset, height, 1 - offset);
         } else if (facing == Direction.EAST) {
-            translated = new Vec3f(offset, height, 0.5f + sidewaysOffset);
+            translated = new Vec3d(offset, height, 0.5f + sidewaysOffset);
         } else if (facing == Direction.SOUTH) {
-            translated = new Vec3f(0.5f - sidewaysOffset, height, offset);
+            translated = new Vec3d(0.5f - sidewaysOffset, height, offset);
         } else if (facing == Direction.WEST) {
-            translated = new Vec3f(1 - offset, height, 0.5f - sidewaysOffset);
+            translated = new Vec3d(1 - offset, height, 0.5f - sidewaysOffset);
         }
 
         matrices.translate(translated.getX(), translated.getY(), translated.getZ());
 
         if(slopeDir == Direction.NORTH){
-            matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-45));
+            //matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-45));
+            matrices.multiply(RotationAxis.of(new Vector3f(1, 0, 0)).rotationDegrees(-45));
         }
         else if(slopeDir == Direction.SOUTH){
-            matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(45));
+            //matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(45));
+            matrices.multiply(RotationAxis.of(new Vector3f(1, 0, 0)).rotationDegrees(45));
         }
         else if(slopeDir == Direction.EAST){
-            matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(-45));
+            //matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(-45));
+            matrices.multiply(RotationAxis.of(new Vector3f(0, 0, 1)).rotationDegrees(-45));
         }
         else if(slopeDir == Direction.WEST){
-            matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(45));
+            //matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(45));
+            matrices.multiply(RotationAxis.of(new Vector3f(0, 0, 1)).rotationDegrees(45));
         }
 
         if(!hasDepth){
             matrices.translate(0f, 0f, -0.08f);
-            matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(90));
+            //matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(90));
+            matrices.multiply(RotationAxis.of(new Vector3f(1, 0, 0)).rotationDegrees(90));
             matrices.scale(itemScale, itemScale, itemScale);
         }
 
-        MinecraftClient.getInstance().getItemRenderer().renderItem(itemStack, ModelTransformation.Mode.GROUND, light, overlay, matrices, vertexConsumers, 0);
+        MinecraftClient.getInstance().getItemRenderer().renderItem(itemStack, ModelTransformationMode.GROUND, light, overlay, matrices, vertexConsumers, blockEntity.getWorld(),0);
 
         if(!hasDepth){
             matrices.scale(1/itemScale, 1/itemScale, 1/itemScale);
-            matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-90));
+            //matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-90));
+            matrices.multiply(RotationAxis.of(new Vector3f(1, 0, 0)).rotationDegrees(-90));
             matrices.translate(0f, 0f, 0.08f);
         }
 
         if(slopeDir == Direction.NORTH){
-            matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(45));
+            //matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(45));
+            matrices.multiply(RotationAxis.of(new Vector3f(1, 0, 0)).rotationDegrees(45));
         }
         else if(slopeDir == Direction.SOUTH){
-            matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-45));
+            //matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-45));
+            matrices.multiply(RotationAxis.of(new Vector3f(1, 0, 0)).rotationDegrees(-45));
         }
         else if(slopeDir == Direction.EAST){
-            matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(45));
+            //matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(45));
+            matrices.multiply(RotationAxis.of(new Vector3f(0, 0, 0)).rotationDegrees(45));
         }
         else if(slopeDir == Direction.WEST){
-            matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(-45));
+            //matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(-45));
+            matrices.multiply(RotationAxis.of(new Vector3f(0, 0, 0)).rotationDegrees(-45));
         }
 
         matrices.translate(-translated.getX(), -translated.getY(), -translated.getZ());

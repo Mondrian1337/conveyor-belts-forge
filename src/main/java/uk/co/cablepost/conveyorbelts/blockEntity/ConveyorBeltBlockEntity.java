@@ -13,8 +13,8 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.ScreenHandler;
@@ -327,17 +327,12 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
 
     @Nullable
     public static ConveyorBeltBlockEntity getConveyorBlockEntityAt(World world, BlockPos pos) {
-        double x = pos.getX() + 0.5D;
-        double y = pos.getY() + 0.5D;
-        double z = pos.getZ() + 0.5D;
-
         ConveyorBeltBlockEntity inventory = null;
-        BlockPos blockPos = new BlockPos(x, y, z);
-        BlockState blockState = world.getBlockState(blockPos);
+        BlockState blockState = world.getBlockState(pos);
         if(blockState.hasBlockEntity()){
             Block block = blockState.getBlock();
             if (/*block instanceof InventoryProvider && */block instanceof ConveyorBelt) {
-                BlockEntity blockEntity = world.getBlockEntity(blockPos);
+                BlockEntity blockEntity = world.getBlockEntity(pos);
                 inventory = (ConveyorBeltBlockEntity)blockEntity;
             }
         }

@@ -3,12 +3,11 @@ package uk.co.cablepost.conveyorbelts.screen;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.network.PacketByteBuf;
-import net.minecraft.screen.ScreenHandler;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -29,48 +28,44 @@ public class FilterConveyorBeltScreen extends HandledScreen<FilterConveyorBeltSc
     }
 
     @Override
-    protected void drawBackground(MatrixStack matrices, float delta, int mouseX, int mouseY) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShaderTexture(0, settingsScreen ? SETTINGS_TEXTURE : TEXTURE);
+    protected void drawBackground(DrawContext context, float delta, int mouseX, int mouseY) {
         int x = (width - backgroundWidth) / 2;
         int y = (height - backgroundHeight) / 2;
-        drawTexture(matrices, x, y, 0, 0, backgroundWidth, backgroundHeight);
+        context.drawTexture(settingsScreen ? SETTINGS_TEXTURE : TEXTURE, x, y, 0, 0, backgroundWidth, backgroundHeight);
 
         outputDirectionsMode = handler.getOutputDirectionsMode();
 
         if(settingsScreen){
-            textRenderer.draw(matrices, Text.of("Output A"), x + 29, y + 28, 4210752);
-            textRenderer.draw(matrices, Text.of("Left"), x + 38, y + 39, 4210752);
-            textRenderer.draw(matrices, Text.of("Back"), x + 38, y + 51, 4210752);
+            context.drawText(this.textRenderer, Text.of("Output A"), x + 29, y + 28, 4210752, false);
+            context.drawText(this.textRenderer, Text.of("Left"), x + 38, y + 39, 4210752, false);
+            context.drawText(this.textRenderer, Text.of("Back"), x + 38, y + 51, 4210752, false);
 
             if(outputDirectionsMode == FilterConveyorBeltBlockEntity.OUTPUT_MODE_LEFT_FRONT){
-                textRenderer.draw(matrices, Text.of("x"), x + 30, y + 51, 0xffffff);
+                context.drawText(this.textRenderer, Text.of("x"), x + 30, y + 51, 0xffffff, false);
             }
             else {
-                textRenderer.draw(matrices, Text.of("x"), x + 30, y + 39, 0xffffff);
+                context.drawText(this.textRenderer, Text.of("x"), x + 30, y + 39, 0xffffff, false);
             }
 
-            textRenderer.draw(matrices, Text.of("Output B"), x + 106, y + 28, 4210752);
-            textRenderer.draw(matrices, Text.of("Right"), x + 115, y + 39, 4210752);
-            textRenderer.draw(matrices, Text.of("Back"), x + 115, y + 51, 4210752);
+            context.drawText(this.textRenderer, Text.of("Output B"), x + 106, y + 28, 4210752, false);
+            context.drawText(this.textRenderer, Text.of("Right"), x + 115, y + 39, 4210752, false);
+            context.drawText(this.textRenderer, Text.of("Back"), x + 115, y + 51, 4210752, false);
 
             if(outputDirectionsMode == FilterConveyorBeltBlockEntity.OUTPUT_MODE_RIGHT_FRONT){
-                textRenderer.draw(matrices, Text.of("x"), x + 107, y + 51, 0xffffff);
+                context.drawText(this.textRenderer, Text.of("x"), x + 107, y + 51, 0xffffff, false);
             }
             else {
-                textRenderer.draw(matrices, Text.of("x"), x + 107, y + 39, 0xffffff);
+                context.drawText(this.textRenderer, Text.of("x"), x + 107, y + 39, 0xffffff, false);
             }
         }
     }
 
     @Override
-    public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
-        renderBackground(matrices);
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         if(settingsScreen) {
             int i = this.x;
             int j = this.y;
-            this.drawBackground(matrices, delta, mouseX, mouseY);
+            this.drawBackground(context, delta, mouseX, mouseY);
             RenderSystem.disableDepthTest();
             MatrixStack matrixStack = RenderSystem.getModelViewStack();
             matrixStack.push();
@@ -79,15 +74,15 @@ public class FilterConveyorBeltScreen extends HandledScreen<FilterConveyorBeltSc
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             this.focusedSlot = null;
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            this.textRenderer.draw(matrices, this.title, (float)this.titleX, (float)this.titleY, 4210752);
+            context.drawText(this.textRenderer, this.title, this.titleX, this.titleY, 4210752, false);
 
             matrixStack.pop();
             RenderSystem.applyModelViewMatrix();
             RenderSystem.enableDepthTest();
         }
         else{
-            super.render(matrices, mouseX, mouseY, delta);
-            drawMouseoverTooltip(matrices, mouseX, mouseY);
+            super.render(context, mouseX, mouseY, delta);
+            this.drawMouseoverTooltip(context, mouseX, mouseY);
         }
     }
 
@@ -105,7 +100,7 @@ public class FilterConveyorBeltScreen extends HandledScreen<FilterConveyorBeltSc
 
         if(mx >= 158 && mx <= 168 && my >= 7 && my <= 18){
             //switch screens
-            client.player.playSound(SoundEvents.UI_BUTTON_CLICK, 0.3f, 1.0f);
+            client.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.3f, 1.0f);
             settingsScreen = !settingsScreen;
         }
 
@@ -117,7 +112,7 @@ public class FilterConveyorBeltScreen extends HandledScreen<FilterConveyorBeltSc
                     if(outputDirectionsMode == FilterConveyorBeltBlockEntity.OUTPUT_MODE_LEFT_FRONT){
                         outputDirectionsMode = FilterConveyorBeltBlockEntity.OUTPUT_MODE_NORMAL;
 
-                        client.player.playSound(SoundEvents.UI_BUTTON_CLICK, 0.3f, 1.0f);
+                        client.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.3f, 1.0f);
                         sendOutputDirectionsMode();
                         return true;
                     }
@@ -128,7 +123,7 @@ public class FilterConveyorBeltScreen extends HandledScreen<FilterConveyorBeltSc
                     if(outputDirectionsMode != FilterConveyorBeltBlockEntity.OUTPUT_MODE_LEFT_FRONT){
                         outputDirectionsMode = FilterConveyorBeltBlockEntity.OUTPUT_MODE_LEFT_FRONT;
 
-                        client.player.playSound(SoundEvents.UI_BUTTON_CLICK, 0.3f, 1.0f);
+                        client.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.3f, 1.0f);
                         sendOutputDirectionsMode();
                         return true;
                     }
@@ -142,7 +137,7 @@ public class FilterConveyorBeltScreen extends HandledScreen<FilterConveyorBeltSc
                     if(outputDirectionsMode == FilterConveyorBeltBlockEntity.OUTPUT_MODE_RIGHT_FRONT){
                         outputDirectionsMode = FilterConveyorBeltBlockEntity.OUTPUT_MODE_NORMAL;
 
-                        client.player.playSound(SoundEvents.UI_BUTTON_CLICK, 0.3f, 1.0f);
+                        client.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.3f, 1.0f);
                         sendOutputDirectionsMode();
                         return true;
                     }
@@ -153,7 +148,7 @@ public class FilterConveyorBeltScreen extends HandledScreen<FilterConveyorBeltSc
                     if(outputDirectionsMode != FilterConveyorBeltBlockEntity.OUTPUT_MODE_RIGHT_FRONT){
                         outputDirectionsMode = FilterConveyorBeltBlockEntity.OUTPUT_MODE_RIGHT_FRONT;
 
-                        client.player.playSound(SoundEvents.UI_BUTTON_CLICK, 0.3f, 1.0f);
+                        client.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.3f, 1.0f);
                         sendOutputDirectionsMode();
                         return true;
                     }
