@@ -86,7 +86,7 @@ public class ConveyorBeltsClient implements ClientModInitializer {
         //gold
         BlockEntityRendererRegistry.register(ConveyorBelts.GOLD_FILTER_CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
 
-        //SCREENS
+        // Conveyor SCREENS
         HandledScreens.register(ConveyorBelts.CONVEYOR_BELT_SCREEN_HANDLER, ConveyorBeltScreen::new);
         HandledScreens.register(ConveyorBelts.FILTER_CONVEYOR_BELT_SCREEN_HANDLER, FilterConveyorBeltScreen::new);
 
@@ -103,6 +103,7 @@ public class ConveyorBeltsClient implements ClientModInitializer {
         BlockEntityRendererRegistry.register(ConveyorBelts.GOLD_FILTER_ROBOTIC_ARM_BLOCK_ENTITY, RoboticArmBlockEntityRenderer::new);
         BlockEntityRendererRegistry.register(ConveyorBelts.NETHERITE_FILTER_ROBOTIC_ARM_BLOCK_ENTITY, RoboticArmBlockEntityRenderer::new);
 
+        // Arm SCREENS
         HandledScreens.register(ConveyorBelts.ROBOTIC_ARM_SCREEN_HANDLER, RoboticArmScreen::new);
         HandledScreens.register(ConveyorBelts.FILTER_ROBOTIC_ARM_SCREEN_HANDLER, FilterRoboticArmScreen::new);
 

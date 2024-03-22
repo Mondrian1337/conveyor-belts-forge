@@ -572,6 +572,10 @@ public class ConveyorBelts implements ModInitializer {
         Registry.register(Registries.SCREEN_HANDLER, new Identifier(MOD_ID, "conveyor_belt_screen"), CONVEYOR_BELT_SCREEN_HANDLER);
         Registry.register(Registries.SCREEN_HANDLER, new Identifier(MOD_ID, "filter_conveyor_belt_screen"), FILTER_CONVEYOR_BELT_SCREEN_HANDLER);
 
+        Registry.register(Registries.SCREEN_HANDLER, new Identifier(MOD_ID, "robotic_arm_screen"), ROBOTIC_ARM_SCREEN_HANDLER);
+        Registry.register(Registries.SCREEN_HANDLER, new Identifier(MOD_ID, "filter_robotic_arm_screen"), FILTER_ROBOTIC_ARM_SCREEN_HANDLER);
+
+
         Registry.register(Registries.ITEM_GROUP, new Identifier(MOD_ID, "main_creative_inventory_tab"), ITEM_GROUP);
     }
 }

@@ -7,20 +7,33 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 
 public class ItemFilters {
-    public static boolean Filter(ItemStack filterStack, ItemStack inputStackParam){
-        ItemStack inputStack = inputStackParam.copy();
-        NbtCompound newNbt = inputStack.getOrCreateNbt();
-        newNbt.putBoolean("IsFilterItem", true);
-        inputStack.writeNbt(newNbt);
+    public static boolean Filter(ItemStack filterStackParam, ItemStack inputStackParam){
+//        ItemStack inputStack = inputStackParam.copy();
+//        NbtCompound newNbt = inputStack.getOrCreateNbt();
+//        newNbt.putBoolean("IsFilterItem", true);
+//        newNbt.putInt("Count", 1);
+//        inputStack.writeNbt(newNbt);
+//        inputStack.removeSubNbt("tag");
+//        inputStack.setCount(1);
+//        inputStack.removeSubNbt("Count");
+//
+//        ItemStack filterStack = filterStackParam.copy();
+//        NbtCompound newNbt2 = filterStack.getOrCreateNbt();
+//        newNbt2.putBoolean("IsFilterItem", true);
+//        filterStack.writeNbt(newNbt2);
+//        filterStack.removeSubNbt("tag");
+//        filterStack.setCount(1);
 
         if(FabricLoader.getInstance().isModLoaded("itemfilters")){
             return
-                    !filterStack.isEmpty() &&
-                    ItemFiltersAPI.filter(filterStack, inputStack)
+                    !filterStackParam.isEmpty() &&
+                    ItemFiltersAPI.filter(filterStackParam, inputStackParam)
             ;
         }
 
-        return ItemStack.canCombine(inputStack, filterStack);
+        return inputStackParam.getItem().equals(filterStackParam.getItem());
+
+        //return ItemStack.canCombine(inputStack, filterStack);
     }
 
     public static boolean IsFilterItem(ItemStack stack){
