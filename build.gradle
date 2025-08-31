@@ -23,6 +23,18 @@ repositories {
         url = "https://maven.saps.dev/minecraft"
     }
 
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
+
     //maven { url 'https://oss.sonatype.org/content/repositories/snapshots/' }//manifold
 }
 
@@ -46,7 +58,8 @@ dependencies {
     //modCompileOnly "dev.architectury:architectury-fabric:4.4.60"
 
     //modApi("dev.latvian.mods:item-filters-fabric:1802.2.7-build.27"){}
-    modCompileOnly "dev.latvian.mods:item-filters-fabric:1802.2.7-build.27"
+    //modCompileOnly "dev.latvian.mods:item-filters-fabric:1802.2.7-build.27"
+    modCompileOnly "maven.modrinth:1KLyhGRz:LoyNhXfF"// Item filters
 
     //annotationProcessor 'systems.manifold:manifold-preprocessor:2022.1.29'
     //testAnnotationProcessor 'systems.manifold:manifold-preprocessor:2022.1.29'
