@@ -1,15 +1,13 @@
 package uk.co.cablepost.conveyorbelts.robotic_arm.base;
 
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import uk.co.cablepost.conveyorbelts.ConveyorBelts;
+import uk.co.cablepost.conveyorbelts.network.ConveyorBeltsNetworking;
 
 public class RoboticArmScreen extends HandledScreen<RoboticArmScreenHandler> {
     public Identifier TEXTURE = new Identifier(ConveyorBelts.MOD_ID, "textures/gui/container/robotic_arm.png");
@@ -102,9 +100,7 @@ public class RoboticArmScreen extends HandledScreen<RoboticArmScreenHandler> {
             toSend = RoboticArmBlockEntity.INSERT_MODE_NONE;
         }
 
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeVarInt(toSend);
-        ClientPlayNetworking.send(ConveyorBelts.UPDATE_ROBOTIC_ARM_INSERT_MODE_PACKET_ID, buf);
+        ConveyorBeltsNetworking.sendRoboticArmInsertMode(toSend);
     }
 
     private void getInsertMode(){

@@ -1,7 +1,5 @@
 package uk.co.cablepost.conveyorbelts.robotic_arm.base;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.client.MinecraftClient;
@@ -32,7 +30,6 @@ import uk.co.cablepost.conveyorbelts.robotic_arm.wood.WoodRoboticArmBlockEntity;
 
 import java.util.Objects;
 
-@Environment(value = EnvType.CLIENT)
 public class RoboticArmBlockEntityRenderer<T extends RoboticArmBlockEntity> implements BlockEntityRenderer<T> {
 
     public SpriteIdentifier ARM_MODEL_TEXTURE = null;

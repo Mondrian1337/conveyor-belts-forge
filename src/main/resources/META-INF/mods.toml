@@ -1,0 +1,32 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="conveyorbelts"
+version="${version}"
+displayName="Conveyor Belts"
+authors="BillBodkin"
+description='''Mod that adds Conveyor Belts'''
+logoFile="assets/conveyorbelts/icon.png"
+
+[[dependencies.conveyorbelts]]
+modId="forge"
+mandatory=true
+versionRange="[${forge_version},)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.conveyorbelts]]
+modId="minecraft"
+mandatory=true
+versionRange="${minecraft_version}"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.conveyorbelts]]
+modId="architectury"
+mandatory=false
+versionRange="[9.0.0,)"
+ordering="AFTER"
+side="BOTH"

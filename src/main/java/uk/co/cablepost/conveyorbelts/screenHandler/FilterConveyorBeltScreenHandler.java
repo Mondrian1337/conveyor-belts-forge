@@ -1,6 +1,5 @@
 package uk.co.cablepost.conveyorbelts.screenHandler;
 
-import dev.latvian.mods.itemfilters.item.BaseFilterItem;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;

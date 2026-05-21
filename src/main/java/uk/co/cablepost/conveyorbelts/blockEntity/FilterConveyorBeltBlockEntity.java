@@ -1,6 +1,5 @@
 package uk.co.cablepost.conveyorbelts.blockEntity;
 
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.AbstractFurnaceBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntityType;

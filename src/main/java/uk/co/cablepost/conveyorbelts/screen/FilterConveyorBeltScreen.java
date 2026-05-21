@@ -1,18 +1,16 @@
 package uk.co.cablepost.conveyorbelts.screen;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import uk.co.cablepost.conveyorbelts.ConveyorBelts;
 import uk.co.cablepost.conveyorbelts.blockEntity.FilterConveyorBeltBlockEntity;
+import uk.co.cablepost.conveyorbelts.network.ConveyorBeltsNetworking;
 import uk.co.cablepost.conveyorbelts.screenHandler.FilterConveyorBeltScreenHandler;
 
 public class FilterConveyorBeltScreen extends HandledScreen<FilterConveyorBeltScreenHandler> {
@@ -164,9 +162,7 @@ public class FilterConveyorBeltScreen extends HandledScreen<FilterConveyorBeltSc
     }
 
     private void sendOutputDirectionsMode(){
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeVarInt(outputDirectionsMode);
-        ClientPlayNetworking.send(ConveyorBelts.UPDATE_FILTER_CONVEYOR_BELT_OUTPUT_DIRECTIONS_MODE_PACKET_ID, buf);
+        ConveyorBeltsNetworking.sendFilterConveyorBeltOutputDirectionsMode(outputDirectionsMode);
     }
 
     @Override

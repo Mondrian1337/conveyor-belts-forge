@@ -1,10 +1,6 @@
 package uk.co.cablepost.conveyorbelts.util;
 
-import dev.latvian.mods.itemfilters.api.ItemFiltersAPI;
-import dev.latvian.mods.itemfilters.item.BaseFilterItem;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 
 public class ItemFilters {
     public static boolean Filter(ItemStack filterStackParam, ItemStack inputStackParam){
@@ -24,23 +20,12 @@ public class ItemFilters {
 //        filterStack.removeSubNbt("tag");
 //        filterStack.setCount(1);
 
-        if(FabricLoader.getInstance().isModLoaded("itemfilters")){
-            return
-                    !filterStackParam.isEmpty() &&
-                    ItemFiltersAPI.filter(filterStackParam, inputStackParam)
-            ;
-        }
-
         return inputStackParam.getItem().equals(filterStackParam.getItem());
 
         //return ItemStack.canCombine(inputStack, filterStack);
     }
 
     public static boolean IsFilterItem(ItemStack stack){
-        if(!FabricLoader.getInstance().isModLoaded("itemfilters")){
-            return false;
-        }
-
-        return stack.getItem() instanceof BaseFilterItem;
+        return false;
     }
 }

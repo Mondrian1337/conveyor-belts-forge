@@ -1,13 +1,9 @@
 package uk.co.cablepost.conveyorbelts.robotic_arm.base;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.model.*;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
-
-@Environment(value = EnvType.CLIENT)
 
 public class RoboticArmModel extends Model {
     private static final String SHOULDER = "shoulder";
