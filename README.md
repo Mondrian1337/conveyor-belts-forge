@@ -1,4 +1,9 @@
-prop
+# ConveyorBelts-Forge
+[BillBodkin的原mod](https://gitlab.com/billyg270/conveyor-belts "项目")在1.20.1Forge的移植，WIP。开源协议继承源项目的MIT协议。
+
+**请不要向BillBodkin反馈任何有关该项目的问题。**
+
+------
 
 <h1>Conveyor Belts (Fabric)</h1>
 
