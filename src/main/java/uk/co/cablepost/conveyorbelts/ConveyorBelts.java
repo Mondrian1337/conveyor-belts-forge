@@ -181,7 +181,7 @@ public class ConveyorBelts {
     public static final RegistryObject<CreativeModeTab> ITEM_GROUP = CREATIVE_TABS.register("main_creative_inventory_tab", () ->
             CreativeModeTab.builder()
                     .icon(() -> new ItemStack(IRON_CONVEYOR_BELT.get()))
-                    .title(net.minecraft.network.chat.Component.translatable("CreativeModeTab.conveyorbelts.items"))
+                    .title(net.minecraft.network.chat.Component.translatable("itemGroup.conveyorbelts.items"))
                     .displayItems((params, output) -> {
                         output.accept(WOOD_CONVEYOR_BELT.get());
                         output.accept(WOOD_SLOPED_CONVEYOR_BELT_UP.get());
