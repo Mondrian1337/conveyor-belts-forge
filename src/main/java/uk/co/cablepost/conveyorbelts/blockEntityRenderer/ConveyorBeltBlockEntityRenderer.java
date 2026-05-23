@@ -158,11 +158,11 @@ public class ConveyorBeltBlockEntityRenderer<T extends ConveyorBeltBlockEntity> 
         else if(slopeDir == Direction.SOUTH){
             matrices.mulPose(com.mojang.math.Axis.of(new Vector3f(1, 0, 0)).rotationDegrees(-45));
         }
-        else if(slopeDir == Direction.EAST){
-            matrices.mulPose(com.mojang.math.Axis.of(new Vector3f(0, 0, 0)).rotationDegrees(45));
+        else         if(slopeDir == Direction.EAST){
+            matrices.mulPose(com.mojang.math.Axis.of(new Vector3f(0, 0, 1)).rotationDegrees(45));
         }
         else if(slopeDir == Direction.WEST){
-            matrices.mulPose(com.mojang.math.Axis.of(new Vector3f(0, 0, 0)).rotationDegrees(-45));
+            matrices.mulPose(com.mojang.math.Axis.of(new Vector3f(0, 0, 1)).rotationDegrees(-45));
         }
 
         matrices.translate(-translated.x(), -translated.y(), -translated.z());

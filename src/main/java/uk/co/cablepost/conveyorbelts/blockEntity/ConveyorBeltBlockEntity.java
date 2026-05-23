@@ -3,7 +3,6 @@ package uk.co.cablepost.conveyorbelts.blockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.ContainerHelper;
@@ -258,11 +257,8 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements MenuProvider
     }
 
     public static void clientTick(Level world, BlockPos pos, BlockState state, ConveyorBeltBlockEntity blockEntity) {
-        if(Minecraft.getInstance().isSingleplayer()) {
-            return;
-        }
-
         if (!state.getValue(ConveyorBelt.ENABLED)) {
+            blockEntity.updateSlotActuallyEmptyHack();
             return;
         }
 
@@ -270,7 +266,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements MenuProvider
             blockEntity.updateCooldowns(i);
         }
 
-
+        blockEntity.updateSlotActuallyEmptyHack();
     }
 
     public static void serverTick(Level world, BlockPos pos, BlockState state, ConveyorBeltBlockEntity blockEntity) {
