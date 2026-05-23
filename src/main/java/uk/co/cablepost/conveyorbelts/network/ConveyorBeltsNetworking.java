@@ -2,11 +2,15 @@ package uk.co.cablepost.conveyorbelts.network;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
@@ -50,10 +54,15 @@ public final class ConveyorBeltsNetworking {
                 .decoder(UpdateRoboticArmInsertModePacket::decode)
                 .consumerMainThread(UpdateRoboticArmInsertModePacket::handle)
                 .add();
-        CHANNEL.messageBuilder(UpdateFilterConveyorBeltOutputDirectionsModePacket.class, id, NetworkDirection.PLAY_TO_SERVER)
+        CHANNEL.messageBuilder(UpdateFilterConveyorBeltOutputDirectionsModePacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(UpdateFilterConveyorBeltOutputDirectionsModePacket::encode)
                 .decoder(UpdateFilterConveyorBeltOutputDirectionsModePacket::decode)
                 .consumerMainThread(UpdateFilterConveyorBeltOutputDirectionsModePacket::handle)
+                .add();
+        CHANNEL.messageBuilder(SyncBeltDataPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SyncBeltDataPacket::encode)
+                .decoder(SyncBeltDataPacket::decode)
+                .consumerMainThread(SyncBeltDataPacket::handle)
                 .add();
     }
 
@@ -159,6 +168,36 @@ public final class ConveyorBeltsNetworking {
                 abstractContainerMenu.setOutputDirectionsMode(packet.outputDirectionsMode);
             }
             context.setPacketHandled(true);
+        }
+    }
+
+    public static void sendBeltDataSync(ServerLevel level, BlockPos pos) {
+        BlockEntity be = level.getBlockEntity(pos);
+        if (be != null) {
+            CHANNEL.send(PacketDistributor.TRACKING_CHUNK.with(() -> level.getChunkAt(pos)),
+                new SyncBeltDataPacket(pos, be.getUpdateTag()));
+        }
+    }
+
+    public record SyncBeltDataPacket(BlockPos pos, CompoundTag tag) {
+        public static void encode(SyncBeltDataPacket packet, FriendlyByteBuf buf) {
+            buf.writeBlockPos(packet.pos);
+            buf.writeNbt(packet.tag);
+        }
+
+        public static SyncBeltDataPacket decode(FriendlyByteBuf buf) {
+            return new SyncBeltDataPacket(buf.readBlockPos(), buf.readNbt());
+        }
+
+        public static void handle(SyncBeltDataPacket packet, Supplier<net.minecraftforge.network.NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> {
+                net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+                BlockEntity be = mc.level.getBlockEntity(packet.pos);
+                if (be != null) {
+                    be.load(packet.tag);
+                }
+            });
+            ctx.get().setPacketHandled(true);
         }
     }
 }

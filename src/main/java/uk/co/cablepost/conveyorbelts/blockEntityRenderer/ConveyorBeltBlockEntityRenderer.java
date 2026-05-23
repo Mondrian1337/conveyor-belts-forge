@@ -37,11 +37,6 @@ public class ConveyorBeltBlockEntityRenderer<T extends ConveyorBeltBlockEntity> 
         }
 
         NonNullList<ItemStack> beltInv = blockEntity.items;
-        for(int i = 0; i < blockEntity.slotActuallyHasItem.length; i++){
-            if(blockEntity.slotActuallyHasItem[i] == 0){
-                beltInv.set(i, ItemStack.EMPTY);
-            }
-        }
 
         matrices.pushPose();
 

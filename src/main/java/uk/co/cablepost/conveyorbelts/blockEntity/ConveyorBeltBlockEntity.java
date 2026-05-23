@@ -10,6 +10,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -27,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.block.ConveyorBelt;
 import uk.co.cablepost.conveyorbelts.block.SlopedConveyorBeltUp;
 import uk.co.cablepost.conveyorbelts.screenHandler.ConveyorBeltScreenHandler;
+import uk.co.cablepost.conveyorbelts.network.ConveyorBeltsNetworking;
 
 import java.util.Objects;
 
@@ -51,7 +53,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements MenuProvider
     @Override
     public void saveAdditional(CompoundTag tag) {
 
-        ContainerHelper.saveAllItems(tag, items);
+        ContainerHelper.saveAllItems(tag, items, true);
         tag.putIntArray("TransferCooldownCounter", transferCooldownCounter);
         tag.putIntArray("TransferSidewaysOffset", transferSidewaysOffset);
         tag.putIntArray("SlotActuallyHasItem", slotActuallyHasItem);
@@ -67,6 +69,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements MenuProvider
     public void load(CompoundTag tag) {
         super.load(tag);
 
+        for (int i = 0; i < items.size(); i++) items.set(i, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(tag, items);
         transferCooldownCounter = tag.getIntArray("TransferCooldownCounter");
         transferSidewaysOffset = tag.getIntArray("TransferSidewaysOffset");
@@ -85,6 +88,11 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements MenuProvider
     @Override
     public CompoundTag getUpdateTag() {
         return saveWithoutMetadata();
+    }
+
+    @Override
+    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
+        this.load(pkt.getTag());
     }
 
     @Override
@@ -258,15 +266,12 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements MenuProvider
 
     public static void clientTick(Level world, BlockPos pos, BlockState state, ConveyorBeltBlockEntity blockEntity) {
         if (!state.getValue(ConveyorBelt.ENABLED)) {
-            blockEntity.updateSlotActuallyEmptyHack();
             return;
         }
 
         for (int i = 0; i < 3; i++) {
             blockEntity.updateCooldowns(i);
         }
-
-        blockEntity.updateSlotActuallyEmptyHack();
     }
 
     public static void serverTick(Level world, BlockPos pos, BlockState state, ConveyorBeltBlockEntity blockEntity) {
@@ -439,8 +444,8 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements MenuProvider
     public void setChanged() {
         super.setChanged();
 
-        if (this.hasLevel() && !this.getLevel().isClientSide()) {
-            // Chunk is marked dirty by super.setChanged()
+        if (this.hasLevel() && this.getLevel() instanceof ServerLevel serverLevel) {
+            ConveyorBeltsNetworking.sendBeltDataSync(serverLevel, this.worldPosition);
         }
     }
 
