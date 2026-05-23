@@ -1,37 +1,38 @@
 package uk.co.cablepost.conveyorbelts.block;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.ShapeContext;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.IntProperty;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.util.shape.VoxelShapes;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import uk.co.cablepost.conveyorbelts.blockEntity.FilterConveyorBeltBlockEntity;
 
 public class FilterConveyorBelt extends ConveyorBelt {
-    public static final IntProperty OUTPUT_MODE = IntProperty.of("outputmode", 0, 2);
+    public static final IntegerProperty OUTPUT_MODE = IntegerProperty.create("outputmode", 0, 2);
 
-    public FilterConveyorBelt(Settings settings) {
+    public FilterConveyorBelt(BlockBehaviour.Properties settings) {
         super(settings, true);
-        this.setDefaultState(
-                this.stateManager.getDefaultState()
-                        .with(ENABLED, true)
-                        .with(FACING, Direction.NORTH)
-                        .with(OUTPUT_MODE, 0)
+        this.registerDefaultState(
+                this.stateDefinition.any()
+                        .setValue(ENABLED, true)
+                        .setValue(FACING, Direction.NORTH)
+                        .setValue(OUTPUT_MODE, 0)
         );
     }
 
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(
                 ENABLED,
                 FACING,
@@ -40,38 +41,36 @@ public class FilterConveyorBelt extends ConveyorBelt {
     }
 
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return null;
     }
 
     @Override
-    public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return VoxelShapes.cuboid(0.0f, 0.0f, 0.0f, 1.0f, 0.75f, 1.0f);
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return Shapes.box(0.0d, 0.0d, 0.0d, 1.0d, 0.75d, 1.0d);
     }
 
     @Override
-    public int getComparatorOutput(BlockState state, World world, BlockPos pos) {
-        FilterConveyorBeltBlockEntity blockEntity = (FilterConveyorBeltBlockEntity) world.getBlockEntity(pos);
+    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        FilterConveyorBeltBlockEntity blockEntity = (FilterConveyorBeltBlockEntity) level.getBlockEntity(pos);
 
         int i = 0;
         float f = 0.0F;
 
         for(int j = 0; j < 4; ++j) {
             assert blockEntity != null;
-            ItemStack itemStack = blockEntity.getStack(j);
+            ItemStack itemStack = blockEntity.getItem(j);
             if (!itemStack.isEmpty()) {
-                f += (float)itemStack.getCount() / (float)Math.min(blockEntity.getMaxCountPerStack(), itemStack.getMaxCount());
+                f += (float)itemStack.getCount() / (float)Math.min(blockEntity.getMaxStackSize(), itemStack.getMaxStackSize());
                 ++i;
             }
         }
 
         f /= (float)4;
-        return MathHelper.floor(f * 14.0F) + (i > 0 ? 1 : 0);
-
-        //return ScreenHandler.calculateComparatorOutput(world.getBlockEntity(pos));
+        return Mth.floor(f * 14.0F) + (i > 0 ? 1 : 0);
     }
 
     @Override
-    public void moveEntityOn(Vec3d vector, LivingEntity livingEntity){
+    public void moveEntityOn(Vec3 vector, LivingEntity livingEntity){
     }
 }

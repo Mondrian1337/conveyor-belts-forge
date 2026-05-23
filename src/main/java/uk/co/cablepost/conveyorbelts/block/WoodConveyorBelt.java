@@ -1,42 +1,51 @@
 package uk.co.cablepost.conveyorbelts.block;
 
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityTicker;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.ConveyorBelts;
 import uk.co.cablepost.conveyorbelts.blockEntity.WoodConveyorBeltBlockEntity;
+import net.minecraft.world.level.block.EntityBlock;
 
 public class WoodConveyorBelt extends ConveyorBelt{
 
-    public WoodConveyorBelt(AbstractBlock.Settings settings) {
+    public WoodConveyorBelt(BlockBehaviour.Properties settings) {
         super(settings, false);
     }
 
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new WoodConveyorBeltBlockEntity(pos, state);
     }
 
     @Nullable
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient ? checkType(type, ConveyorBelts.WOOD_CONVEYOR_BELT_BLOCK_ENTITY, WoodConveyorBeltBlockEntity::clientTick) : checkType(type, ConveyorBelts.WOOD_CONVEYOR_BELT_BLOCK_ENTITY, WoodConveyorBeltBlockEntity::serverTick);
+    @SuppressWarnings("unchecked")
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level world, BlockState state, BlockEntityType<T> type) {
+        if (type != ConveyorBelts.WOOD_CONVEYOR_BELT_BLOCK_ENTITY.get()) return null;
+        BlockEntityTicker<WoodConveyorBeltBlockEntity> ticker;
+        if (world.isClientSide) {
+            ticker = WoodConveyorBeltBlockEntity::clientTick;
+        } else {
+            ticker = WoodConveyorBeltBlockEntity::serverTick;
+        }
+        return (BlockEntityTicker<T>) ticker;
     }
 
     @Override
-    public void moveEntityOn(Vec3d vector, LivingEntity livingEntity){
-        vector = vector.multiply(ConveyorBelts.WOOD_ENTITY_MOVE_SPEED);
+    public void moveEntityOn(Vec3 vector, LivingEntity livingEntity){
+        vector = vector.scale(ConveyorBelts.WOOD_ENTITY_MOVE_SPEED);
         moveEntityOn2(vector, livingEntity);
     }
 
-    public Identifier getNextCycleBeltType(){
-        return ConveyorBelts.WOOD_SLOPED_CONVEYOR_BELT_UP_IDENTIFIER;
+    public ResourceLocation getNextCycleBeltType(){
+        return new ResourceLocation(ConveyorBelts.MOD_ID, "wood_sloped_conveyor_belt_up");
     }
 }

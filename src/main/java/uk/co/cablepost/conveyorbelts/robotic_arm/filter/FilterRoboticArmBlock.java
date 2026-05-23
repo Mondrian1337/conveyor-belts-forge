@@ -1,21 +1,21 @@
 package uk.co.cablepost.conveyorbelts.robotic_arm.filter;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import uk.co.cablepost.conveyorbelts.blockEntity.FilterConveyorBeltBlockEntity;
 import uk.co.cablepost.conveyorbelts.robotic_arm.base.RoboticArmBlock;
 
 public class FilterRoboticArmBlock extends RoboticArmBlock {
-    public FilterRoboticArmBlock(Settings settings, boolean skipSetDefaultState) {
+    public FilterRoboticArmBlock(Properties settings, boolean skipSetDefaultState) {
         super(settings, skipSetDefaultState);
     }
 
     @Override
-    public int getComparatorOutput(BlockState state, World world, BlockPos pos) {
-        FilterConveyorBeltBlockEntity blockEntity = (FilterConveyorBeltBlockEntity) world.getBlockEntity(pos);
+    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        FilterConveyorBeltBlockEntity blockEntity = (FilterConveyorBeltBlockEntity) level.getBlockEntity(pos);
 
         if(blockEntity == null){
             return 0;
@@ -24,13 +24,13 @@ public class FilterRoboticArmBlock extends RoboticArmBlock {
         int i = 0;
         float f = 0.0F;
 
-        ItemStack itemStack = blockEntity.getStack(0);
+        ItemStack itemStack = blockEntity.getItem(0);
         if (!itemStack.isEmpty()) {
-            f += (float)itemStack.getCount() / (float)Math.min(blockEntity.getMaxCountPerStack(), itemStack.getMaxCount());
+            f += (float)itemStack.getCount() / (float)Math.min(blockEntity.getMaxStackSize(), itemStack.getMaxStackSize());
             ++i;
         }
 
         f /= (float)4;
-        return MathHelper.floor(f * 14.0F) + (i > 0 ? 1 : 0);
+        return Mth.floor(f * 14.0F) + (i > 0 ? 1 : 0);
     }
 }

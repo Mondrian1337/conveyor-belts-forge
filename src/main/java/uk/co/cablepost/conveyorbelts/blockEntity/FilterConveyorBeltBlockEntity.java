@@ -1,20 +1,19 @@
 package uk.co.cablepost.conveyorbelts.blockEntity;
 
-import net.minecraft.block.AbstractFurnaceBlock;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.screen.PropertyDelegate;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.collection.DefaultedList;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.block.ConveyorBelt;
 import uk.co.cablepost.conveyorbelts.block.FilterConveyorBelt;
@@ -34,26 +33,24 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
 
     public FilterConveyorBeltBlockEntity(BlockPos pos, BlockState state, BlockEntityType blockEntityType) {
         super(pos, state, blockEntityType);
-        items = DefaultedList.ofSize(6, ItemStack.EMPTY);
-        slotActuallyHasItem = new int[size()];
+        items = NonNullList.withSize(6, ItemStack.EMPTY);
+        slotActuallyHasItem = new int[getContainerSize()];
 
         transferCooldownCounter = new int[4];
         transferSidewaysOffset = new int[4];
     }
 
     @Override
-    public void writeNbt(NbtCompound tag) {
-        super.writeNbt(tag);
+    public void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
 
         tag.putInt("LastRoundRobinOutDir", lastRoundRobinOutDir);
         tag.putInt("OutputMode", outputMode);
-
-        //return tag;
     }
 
     @Override
-    public void readNbt(NbtCompound tag) {
-        super.readNbt(tag);
+    public void load(CompoundTag tag) {
+        super.load(tag);
 
         lastRoundRobinOutDir = tag.getInt("LastRoundRobinOutDir");
         outputMode = tag.getInt("OutputMode");
@@ -61,7 +58,7 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
 
     public static int PROPERTY_DELEGATE_SIZE = 1;
 
-    protected final PropertyDelegate propertyDelegate = new PropertyDelegate(){
+    protected final ContainerData ContainerData = new ContainerData(){
         @Override
         public int get(int index) {
             if (index == 0) {
@@ -73,33 +70,31 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
         @Override
         public void set(int index, int value) {
             if (index == 0) {
-                if(world != null) {
+                if(level != null) {
                     outputMode = value;
-                    world.setBlockState(pos, getCachedState().with(FilterConveyorBelt.OUTPUT_MODE, outputMode), 3);
+                    level.setBlock(worldPosition, getBlockState().setValue(FilterConveyorBelt.OUTPUT_MODE, outputMode), 3);
                 }
             }
         }
 
-        @Override
-        public int size() {
-            return PROPERTY_DELEGATE_SIZE;
-        }
+            @Override
+            public int getCount() {
+                return PROPERTY_DELEGATE_SIZE;
+            }
     };
 
     @Override
-    public ScreenHandler createMenu(int syncId, PlayerInventory inv, PlayerEntity player) {
-        //We provide *this* to the screenHandler as our class Implements Inventory
-        //Only the Server has the Inventory at the start, this will be synced to the client in the ScreenHandler
-        return new FilterConveyorBeltScreenHandler(syncId, inv, this, propertyDelegate);
+    public AbstractContainerMenu createMenu(int syncId, Inventory inv, Player player) {
+        return new FilterConveyorBeltScreenHandler(syncId, inv, this, ContainerData);
     }
 
     @Override
-    public boolean canMoveHereFromSide(World world, int sideIndex){
+    public boolean canMoveHereFromSide(Level world, int sideIndex){
         return false;
     }
 
-    public static void clientTick(World world, BlockPos pos, BlockState state, ConveyorBeltBlockEntity blockEntity) {
-        if(!state.get(ConveyorBelt.ENABLED)){
+    public static void clientTick(Level world, BlockPos pos, BlockState state, ConveyorBeltBlockEntity blockEntity) {
+        if(!state.getValue(ConveyorBelt.ENABLED)){
             return;
         }
 
@@ -108,15 +103,14 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
         }
     }
 
-    public static void serverTick(World world, BlockPos pos, BlockState state, FilterConveyorBeltBlockEntity blockEntity) {
-        if(!state.get(ConveyorBelt.ENABLED)){
+    public static void serverTick(Level world, BlockPos pos, BlockState state, FilterConveyorBeltBlockEntity blockEntity) {
+        if(!state.getValue(ConveyorBelt.ENABLED)){
             blockEntity.updateSlotActuallyEmptyHack();
             return;
         }
 
         for(int i = 0; i < 4; i++) {
-            if (blockEntity.getStack(i).isEmpty()) {
-                //if empty slot, reset cool-downs
+            if (blockEntity.getItem(i).isEmpty()) {
                 blockEntity.resetCooldowns(i);
                 continue;
             }
@@ -127,13 +121,13 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
                 blockEntity.transferCooldownCounter[i] = 0;
                 boolean moved = false;
 
-                if (i == 2 || i == 3) {//the last slots for left and right directions
-                    Direction direction = state.get(ConveyorBelt.FACING);
+                if (i == 2 || i == 3) {
+                    Direction direction = state.getValue(ConveyorBelt.FACING);
                     if (i == 2 && blockEntity.outputMode != OUTPUT_MODE_LEFT_FRONT) {
-                        direction = direction.rotateCounterclockwise(Direction.Axis.Y);
+                        direction = direction.getCounterClockWise();
                     }
                     if (i == 3 && blockEntity.outputMode != OUTPUT_MODE_RIGHT_FRONT) {
-                        direction = direction.rotateClockwise(Direction.Axis.Y);
+                        direction = direction.getClockWise();
                     }
 
                     blockEntity.moveToNextBelt(direction, i);
@@ -141,11 +135,9 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
                     int toSlot;
 
                     if(i == 0){
-                        //input slot, another slot after this before filter
                         toSlot = i + 1;
                     }
                     else{
-                        //slot to filter
                         toSlot = blockEntity.getToSlotForFilter();
                     }
 
@@ -158,12 +150,11 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
                                 blockEntity.lastRoundRobinOutDir = toSlot;
                             }
 
-                            blockEntity.markDirty();
+                            blockEntity.setChanged();
                         }
                     } else if (toSlot == -1) {
-                        //can't go either way due to filters, is jammed
-                        if (world.getTime() % 20 == 0) {
-                            world.playSound(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.BLOCK_NOTE_BLOCK_DIDGERIDOO.value(), SoundCategory.BLOCKS, 1.0F, 1.0F, true);
+                        if (world.getGameTime() % 20 == 0) {
+                            world.playLocalSound(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), SoundSource.BLOCKS, 1.0F, 1.0F, true);
                         }
                     }
                 }
@@ -174,40 +165,33 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
     }
 
     public boolean slotStacksMatch(int inputSlot, int filterSlot){
-        return ItemFilters.Filter(getStack(filterSlot), getStack(inputSlot));
+        return ItemFilters.Filter(getItem(filterSlot), getItem(inputSlot));
     }
 
     public int getToSlotForFilter(){
         if(
-                getStack(4).isEmpty() && getStack(5).isEmpty() ||
+                getItem(4).isEmpty() && getItem(5).isEmpty() ||
                 (
                         slotStacksMatch(1, 4) &&
                         slotStacksMatch(1, 5)
                 )
         ) {
-            //both filters are empty or both match input, could go either way
-
-            if (getStack(2).isEmpty() && getStack(3).isEmpty()) {
-                //both target slots are empty
-
-                //pick whichever one was not used last
+            if (getItem(2).isEmpty() && getItem(3).isEmpty()) {
                 if (lastRoundRobinOutDir != 2) {
                     return 2;
                 }
                 return 3;
             }
 
-            //if only one target is empty, go there
-            if (getStack(2).isEmpty()) {
+            if (getItem(2).isEmpty()) {
                 return 2;
             }
 
-            if (getStack(3).isEmpty()) {
+            if (getItem(3).isEmpty()) {
                 return 3;
             }
 
-            //no target slots are empty
-            return -2;//not clogged, just backed up
+            return -2;
         }
 
         if(slotStacksMatch(1, 4)){
@@ -218,11 +202,11 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
             return 3;
         }
 
-        if(getStack(4).isEmpty()){
+        if(getItem(4).isEmpty()){
             return 2;
         }
 
-        if(getStack(5).isEmpty()){
+        if(getItem(5).isEmpty()){
             return 3;
         }
 
@@ -230,26 +214,26 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
     }
 
     @Override
-    public boolean canInsert(int slot, ItemStack stack, @Nullable Direction dir) {
-        if(!getCachedState().get(ConveyorBelt.ENABLED)){
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction dir) {
+        if(!getBlockState().getValue(ConveyorBelt.ENABLED)){
             return false;
         }
 
-        Direction facing = getCachedState().get(ConveyorBelt.FACING);
+        Direction facing = getBlockState().getValue(ConveyorBelt.FACING);
 
         if(facing.getOpposite() == dir){
             return slot == 0 && canMoveToSlot(0);
         }
 
         if(dir == Direction.UP){
-            return slot == 1 && canMoveHereFromSide(Objects.requireNonNull(getWorld()), 2);
+            return slot == 1 && canMoveHereFromSide(Objects.requireNonNull(getLevel()), 2);
         }
 
         return false;
     }
 
     @Override
-    public boolean canExtract(int slot, ItemStack stack, Direction dir) {
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction dir) {
         if(slot == 4 || slot == 5){
             return false;
         }
@@ -257,7 +241,7 @@ public class FilterConveyorBeltBlockEntity extends ConveyorBeltBlockEntity {
     }
 
     @Override
-    public int[] getAvailableSlots(Direction side) {
+    public int[] getSlotsForFace(Direction side) {
         return new int[] { 0, 1, 2, 3 };
     }
 }

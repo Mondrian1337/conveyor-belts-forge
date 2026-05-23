@@ -1,29 +1,29 @@
 package uk.co.cablepost.conveyorbelts.blockEntity;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.block.enums.DoubleBlockHalf;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.inventory.Inventories;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.inventory.SidedInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.listener.ClientPlayPacketListener;
-import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
-import net.minecraft.screen.NamedScreenHandlerFactory;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.collection.DefaultedList;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Container;
+import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.network.chat.Component;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.block.ConveyorBelt;
 import uk.co.cablepost.conveyorbelts.block.SlopedConveyorBeltUp;
@@ -31,16 +31,16 @@ import uk.co.cablepost.conveyorbelts.screenHandler.ConveyorBeltScreenHandler;
 
 import java.util.Objects;
 
-public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenHandlerFactory, SidedInventory, Inventory {
+public class ConveyorBeltBlockEntity extends BlockEntity implements MenuProvider, WorldlyContainer, Container {
 
-    public DefaultedList<ItemStack> items = DefaultedList.ofSize(3, ItemStack.EMPTY);
+    public NonNullList<ItemStack> items = NonNullList.withSize(3, ItemStack.EMPTY);
 
     public int transferCooldown = 30;
     public int moveToCenterSpeed = 2;
-    public int[] transferCooldownCounter = new int[size()];
+    public int[] transferCooldownCounter = new int[getContainerSize()];
     public int[] transferCooldownCounterLastTick = new int[10];
-    public int[] transferSidewaysOffset = new int[size()];
-    public int[] slotActuallyHasItem = new int[size()];
+    public int[] transferSidewaysOffset = new int[getContainerSize()];
+    public int[] slotActuallyHasItem = new int[getContainerSize()];
 
     public int[] sideTransferAttempts = new int[2];
     public long[] sideTransferLatestAttempt = new long[3];
@@ -50,9 +50,9 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
     }
 
     @Override
-    public void writeNbt(NbtCompound tag) {
+    public void saveAdditional(CompoundTag tag) {
 
-        Inventories.writeNbt(tag, items);
+        ContainerHelper.saveAllItems(tag, items);
         tag.putIntArray("TransferCooldownCounter", transferCooldownCounter);
         tag.putIntArray("TransferSidewaysOffset", transferSidewaysOffset);
         tag.putIntArray("SlotActuallyHasItem", slotActuallyHasItem);
@@ -60,16 +60,15 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
         tag.putIntArray("SideTransferAttempts", sideTransferAttempts);
         tag.putLongArray("SideTransferLatestAttempt", sideTransferLatestAttempt);
 
-        super.writeNbt(tag);
+        super.saveAdditional(tag);
 
-        //return tag;
     }
 
     @Override
-    public void readNbt(NbtCompound tag) {
-        super.readNbt(tag);
+    public void load(CompoundTag tag) {
+        super.load(tag);
 
-        Inventories.readNbt(tag, items);
+        ContainerHelper.loadAllItems(tag, items);
         transferCooldownCounter = tag.getIntArray("TransferCooldownCounter");
         transferSidewaysOffset = tag.getIntArray("TransferSidewaysOffset");
         slotActuallyHasItem = tag.getIntArray("SlotActuallyHasItem");
@@ -80,24 +79,24 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
 
     @Nullable
     @Override
-    public Packet<ClientPlayPacketListener> toUpdatePacket() {
-        return BlockEntityUpdateS2CPacket.create(this);
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
-    public NbtCompound toInitialChunkDataNbt() {
-        return createNbt();
+    public CompoundTag getUpdateTag() {
+        return saveWithoutMetadata();
     }
 
     @Override
-    public Text getDisplayName() {
-        return Text.translatable(getCachedState().getBlock().getTranslationKey());
+    public Component getDisplayName() {
+        return Component.translatable(getBlockState().getBlock().getDescriptionId());
     }
 
     @Override
-    public ScreenHandler createMenu(int syncId, PlayerInventory inv, PlayerEntity player) {
-        //We provide *this* to the screenHandler as our class Implements Inventory
-        //Only the Server has the Inventory at the start, this will be synced to the client in the ScreenHandler
+    public AbstractContainerMenu createMenu(int syncId, Inventory inv, Player player) {
+        //We provide *this* to the AbstractContainerMenu as our class Implements Container
+        //Only the Server has the Inventory at the start, this will be synced to the client in the AbstractContainerMenu
         return new ConveyorBeltScreenHandler(syncId, inv, this);
     }
 
@@ -105,24 +104,24 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
         if(slot == 4 || slot == 5){
             return false;//for filter
         }
-        return getStack(slot).isEmpty() && (slot == 0 || getStack(slot -1 ).isEmpty()) && (transferCooldownCounter[slot] >= (transferCooldown / 2) || transferCooldown < 4);
+        return getItem(slot).isEmpty() && (slot == 0 || getItem(slot -1 ).isEmpty()) && (transferCooldownCounter[slot] >= (transferCooldown / 2) || transferCooldown < 4);
     }
 
-    public boolean canMoveHereFromSide(World world, int sideIndex){
+    public boolean canMoveHereFromSide(Level world, int sideIndex){
 
         if(sideIndex == 2){
-            sideTransferLatestAttempt[2] = world.getTime();//sideTransferLatestAttempt[2] is top side
+            sideTransferLatestAttempt[2] = world.getGameTime();//sideTransferLatestAttempt[2] is top side
             return canMoveToSlot(1);
         }
 
         sideTransferAttempts[sideIndex] += 1;
-        sideTransferLatestAttempt[sideIndex] = world.getTime();
+        sideTransferLatestAttempt[sideIndex] = world.getGameTime();
 
-        if(sideTransferLatestAttempt[1 - sideIndex] < (world.getTime() - 1)){//if last attempt on other side was more than a second ago, assume no longer trying
+        if(sideTransferLatestAttempt[1 - sideIndex] < (world.getGameTime() - 1)){//if last attempt on other side was more than a second ago, assume no longer trying
             sideTransferAttempts[1 - sideIndex] = 0;
         }
 
-        if(!(sideTransferLatestAttempt[2] < (world.getTime() - 1))){
+        if(!(sideTransferLatestAttempt[2] < (world.getGameTime() - 1))){
             return false;//hopper above trying to get in - takes priority
         }
 
@@ -138,30 +137,30 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
             return false;
         }
 
-        if(!conveyorBlockEntityInfront.getCachedState().get(ConveyorBelt.ENABLED)){
+        if(!conveyorBlockEntityInfront.getBlockState().getValue(ConveyorBelt.ENABLED)){
             return false;
         }
 
         if(conveyorBlockEntityInfront instanceof SlopedConveyorBeltUpBlockEntity){
-            if(direction != conveyorBlockEntityInfront.getCachedState().get(ConveyorBelt.FACING)) {
+            if(direction != conveyorBlockEntityInfront.getBlockState().getValue(ConveyorBelt.FACING)) {
                 return false;
             }
 
-            if(!((SlopedConveyorBeltUpBlockEntity)conveyorBlockEntityInfront).copiedItemsFromBelowIfTop && conveyorBlockEntityInfront.getCachedState().get(SlopedConveyorBeltUp.HALF) == DoubleBlockHalf.UPPER){
+            if(!((SlopedConveyorBeltUpBlockEntity)conveyorBlockEntityInfront).copiedItemsFromBelowIfTop && conveyorBlockEntityInfront.getBlockState().getValue(SlopedConveyorBeltUp.HALF) == DoubleBlockHalf.UPPER){
                 return false;//Prevents any items going into the top inventory before it is overwritten by the bottom one
             }
 
-            if(!(conveyorBlockEntityInfront instanceof SlopedConveyorBeltDownBlockEntity) && conveyorBlockEntityInfront.getCachedState().get(SlopedConveyorBeltUp.HALF) == DoubleBlockHalf.UPPER){
+            if(!(conveyorBlockEntityInfront instanceof SlopedConveyorBeltDownBlockEntity) && conveyorBlockEntityInfront.getBlockState().getValue(SlopedConveyorBeltUp.HALF) == DoubleBlockHalf.UPPER){
                 return false;
             }
         }
 
-        Direction directionOfBeltInfront = conveyorBlockEntityInfront.world.getBlockState(conveyorBlockEntityInfront.pos).get(ConveyorBelt.FACING);
+        Direction directionOfBeltInfront = conveyorBlockEntityInfront.level.getBlockState(conveyorBlockEntityInfront.worldPosition).getValue(ConveyorBelt.FACING);
 
         if(
                 conveyorBlockEntityInfront instanceof SlopedConveyorBeltDownBlockEntity &&
                 directionOfBeltInfront == direction &&
-                conveyorBlockEntityInfront.getCachedState().get(SlopedConveyorBeltUp.HALF) == DoubleBlockHalf.LOWER
+                conveyorBlockEntityInfront.getBlockState().getValue(SlopedConveyorBeltUp.HALF) == DoubleBlockHalf.LOWER
         ){
             return false;
         }
@@ -181,20 +180,20 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
         int sideIndex = -1;
         boolean canMove = true;
 
-        if(direction.rotateClockwise(Direction.Axis.Y) == directionOfBeltInfront){
+        if(direction.getClockWise() == directionOfBeltInfront){
             newOffset = 50;
             newSlot = 1;
             sideIndex = 0;
         }
 
-        if(direction.rotateCounterclockwise(Direction.Axis.Y) == directionOfBeltInfront){
+        if(direction.getCounterClockWise() == directionOfBeltInfront){
             newOffset = -50;
             newSlot = 1;
             sideIndex = 1;
         }
 
         if(sideIndex != -1){
-            if(!conveyorBlockEntityInfront.canMoveHereFromSide(world, sideIndex)){
+            if(!conveyorBlockEntityInfront.canMoveHereFromSide(conveyorBlockEntityInfront.getLevel(), sideIndex)){
                 canMove = false;
             }
         }
@@ -223,14 +222,14 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
 
         conveyorBlockEntityInfront.transferSidewaysOffset[newSlot] = newOffset;
 
-        markDirty();
-        conveyorBlockEntityInfront.markDirty();
+        setChanged();
+        conveyorBlockEntityInfront.setChanged();
 
         return true;
     }
 
     public final boolean moveToNextBelt(Direction direction, int fromSlot){
-        ConveyorBeltBlockEntity conveyorBlockEntityInfront = getConveyorBlockEntityAt(world, pos.offset(direction));
+        ConveyorBeltBlockEntity conveyorBlockEntityInfront = getConveyorBlockEntityAt(this.getLevel(), this.worldPosition.relative(direction));
 
         return moveToNextBelt(direction, fromSlot, conveyorBlockEntityInfront);
     }
@@ -258,12 +257,12 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
         }
     }
 
-    public static void clientTick(World world, BlockPos pos, BlockState state, ConveyorBeltBlockEntity blockEntity) {
-        if(MinecraftClient.getInstance().isInSingleplayer()) {
+    public static void clientTick(Level world, BlockPos pos, BlockState state, ConveyorBeltBlockEntity blockEntity) {
+        if(Minecraft.getInstance().isSingleplayer()) {
             return;
         }
 
-        if (!state.get(ConveyorBelt.ENABLED)) {
+        if (!state.getValue(ConveyorBelt.ENABLED)) {
             return;
         }
 
@@ -274,14 +273,14 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
 
     }
 
-    public static void serverTick(World world, BlockPos pos, BlockState state, ConveyorBeltBlockEntity blockEntity) {
-        if(!state.get(ConveyorBelt.ENABLED)){
+    public static void serverTick(Level world, BlockPos pos, BlockState state, ConveyorBeltBlockEntity blockEntity) {
+        if(!state.getValue(ConveyorBelt.ENABLED)){
             blockEntity.updateSlotActuallyEmptyHack();
             return;
         }
 
         for(int i = 0; i < 3; i++) {
-            if(blockEntity.getStack(i).isEmpty()){
+            if(blockEntity.getItem(i).isEmpty()){
                 //if empty slot, reset cool-downs
                 blockEntity.resetCooldowns(i);
                 continue;
@@ -295,7 +294,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
 
                 if(i == 2){
                     //if last slot in belt, will goto next belt
-                    Direction direction = state.get(ConveyorBelt.FACING);
+                    Direction direction = state.getValue(ConveyorBelt.FACING);
                     blockEntity.moveToNextBelt(direction, i);
                 }
                 else {
@@ -304,7 +303,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
                     if(transferToEmpty(blockEntity, i, blockEntity, i + 1)){
                         blockEntity.transferCooldownCounter[i + 1] = blockEntity.transferCooldown;
                         blockEntity.transferSidewaysOffset[i + 1] = blockEntity.transferSidewaysOffset[i];
-                        blockEntity.markDirty();
+                        blockEntity.setChanged();
                     }
                 }
             }
@@ -313,11 +312,11 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
         blockEntity.updateSlotActuallyEmptyHack();
     }
 
-    public static boolean transferToEmpty(Inventory from, int fromSlot, Inventory to, int toSlot) {
-        if (!from.getStack(fromSlot).isEmpty() && to.getStack(toSlot).isEmpty()) {
+    public static boolean transferToEmpty(Container from, int fromSlot, Container to, int toSlot) {
+        if (!from.getItem(fromSlot).isEmpty() && to.getItem(toSlot).isEmpty()) {
 
-            ItemStack toMove = from.removeStack(fromSlot);
-            to.setStack(toSlot, toMove);
+            ItemStack toMove = from.removeItemNoUpdate(fromSlot);
+            to.setItem(toSlot, toMove);
 
             return true;
         }
@@ -326,7 +325,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
     }
 
     @Nullable
-    public static ConveyorBeltBlockEntity getConveyorBlockEntityAt(World world, BlockPos pos) {
+    public static ConveyorBeltBlockEntity getConveyorBlockEntityAt(Level world, BlockPos pos) {
         ConveyorBeltBlockEntity inventory = null;
         BlockState blockState = world.getBlockState(pos);
         if(blockState.hasBlockEntity()){
@@ -341,7 +340,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
     }
 
     @Override
-    public int size() {
+    public int getContainerSize() {
         return items.size();
     }
 
@@ -357,7 +356,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
     }
 
     @Override
-    public ItemStack getStack(int slot) {
+    public ItemStack getItem(int slot) {
         if(slot >= 4) {
             ItemStack stack = items.get(slot);
 
@@ -366,7 +365,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
             }
 
             //VERY hacky
-            NbtCompound nbt = stack.getOrCreateNbt();
+            CompoundTag nbt = stack.getOrCreateTag();
             if(nbt.getBoolean("IsFilterItem")){
                 StackTraceElement[] stackTraceElements = Thread.currentThread().getStackTrace();
                 StackTraceElement calling = stackTraceElements[2];
@@ -383,17 +382,17 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
     }
 
     @Override
-    public ItemStack removeStack(int slot, int amount) {
+    public ItemStack removeItem(int slot, int amount) {
         if(amount == 0){
             return ItemStack.EMPTY;
         }
 
         if(amount == items.get(slot).getCount()){
-            return removeStack(slot);
+            return removeItemNoUpdate(slot);
         }
 
         ItemStack toRet = items.get(slot).copy();
-        items.get(slot).decrement(amount);
+        items.get(slot).shrink(amount);
         toRet.setCount(amount);
 
         //updateSlotActuallyEmptyHack();
@@ -401,7 +400,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
     }
 
     @Override
-    public ItemStack removeStack(int slot) {
+    public ItemStack removeItemNoUpdate(int slot) {
         ItemStack toRet = items.get(slot).copy();
         items.set(slot, ItemStack.EMPTY);
 
@@ -410,7 +409,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
     }
 
     @Override
-    public void setStack(int slot, ItemStack stack) {
+    public void setItem(int slot, ItemStack stack) {
         items.set(slot, stack);
 
         //updateSlotActuallyEmptyHack();
@@ -421,7 +420,7 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
 
         Boolean needToUpdate = false;
         for(int i = 0; i < Math.min(slotActuallyHasItem.length, 4); i++){
-            slotActuallyHasItem[i] = getStack(i).isEmpty() ? slotActuallyHasItem[i] - 1 : 2;
+            slotActuallyHasItem[i] = getItem(i).isEmpty() ? slotActuallyHasItem[i] - 1 : 2;
             if(slotActuallyHasItem[i] < 0){
                 slotActuallyHasItem[i] = 0;
             }
@@ -434,28 +433,28 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
         }
 
         if(needToUpdate){
-            markDirty();
+            setChanged();
         }
 
         transferCooldownCounterLastTick = transferCooldownCounter.clone();
     }
 
     @Override
-    public void markDirty() {
-        super.markDirty();
+    public void setChanged() {
+        super.setChanged();
 
-        if (this.hasWorld() && !this.getWorld().isClient()) {
-            ((ServerWorld) world).getChunkManager().markForUpdate(getPos());//new
+        if (this.hasLevel() && !this.getLevel().isClientSide()) {
+            // Chunk is marked dirty by super.setChanged()
         }
     }
 
     @Override
-    public boolean canPlayerUse(PlayerEntity player) {
+    public boolean stillValid(Player player) {
         return true;
     }
 
     @Override
-    public int[] getAvailableSlots(Direction side) {
+    public int[] getSlotsForFace(Direction side) {
         // Just return an array of all slots
         int[] result = new int[items.size()];
         for (int i = 0; i < result.length; i++) {
@@ -466,10 +465,10 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
     }
 
     @Override
-    public boolean canInsert(int slot, ItemStack stack, @Nullable Direction dir) {
-        Direction facing = getCachedState().get(ConveyorBelt.FACING);
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction dir) {
+        Direction facing = getBlockState().getValue(ConveyorBelt.FACING);
 
-        if(!getCachedState().get(ConveyorBelt.ENABLED)){
+        if(!getBlockState().getValue(ConveyorBelt.ENABLED)){
             return false;
         }
 
@@ -482,37 +481,37 @@ public class ConveyorBeltBlockEntity extends BlockEntity implements NamedScreenH
         }
 
         if(dir == Direction.UP){
-            return slot == 1 && canMoveHereFromSide(Objects.requireNonNull(getWorld()), 2);
+            return slot == 1 && canMoveHereFromSide(Objects.requireNonNull(getLevel()), 2);
         }
 
         int sideIndex = -1;
 
-        if(facing.rotateCounterclockwise(Direction.Axis.Y) == dir){
+        if(facing.getCounterClockWise() == dir){
             sideIndex = 0;
         }
 
-        if(facing.rotateClockwise(Direction.Axis.Y) == dir){
+        if(facing.getClockWise() == dir){
             sideIndex = 1;
         }
 
         if(sideIndex != -1){
-            return slot == 1 && canMoveHereFromSide(Objects.requireNonNull(getWorld()), sideIndex);
+            return slot == 1 && canMoveHereFromSide(Objects.requireNonNull(getLevel()), sideIndex);
         }
 
         return false;
     }
 
     @Override
-    public boolean canExtract(int slot, ItemStack stack, Direction dir) {
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction dir) {
         return true;
     }
 
     public BlockPos getPos(){
-        return this.pos;
+        return getBlockPos();
     }
 
     @Override
-    public void clear() {
+    public void clearContent() {
         items.clear();
     }
 }

@@ -1,220 +1,212 @@
 package uk.co.cablepost.conveyorbelts.block;
 
-import net.minecraft.block.*;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.screen.NamedScreenHandlerFactory;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.state.property.DirectionProperty;
-import net.minecraft.state.property.Properties;
-import net.minecraft.text.Text;
-import net.minecraft.util.*;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.Vec3i;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.util.shape.VoxelShapes;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.ConveyorBelts;
 import uk.co.cablepost.conveyorbelts.blockEntity.ConveyorBeltBlockEntity;
 import uk.co.cablepost.conveyorbelts.blockItem.ConveyorBeltBockItem;
 import uk.co.cablepost.conveyorbelts.client.ConveyorBeltsClient;
 
-public class ConveyorBelt extends BlockWithEntity {
+public class ConveyorBelt extends BaseEntityBlock {
     public static final BooleanProperty ENABLED;
     public static final DirectionProperty FACING;
 
     static {
-        ENABLED = Properties.ENABLED;
-        FACING = Properties.HORIZONTAL_FACING;
+        ENABLED = BlockStateProperties.ENABLED;
+        FACING = BlockStateProperties.HORIZONTAL_FACING;
     }
-    public ConveyorBelt(Settings settings, boolean skipSetDefaultState) {
+
+    public ConveyorBelt(Properties settings, boolean skipSetDefaultState) {
         super(settings);
 
         if(!skipSetDefaultState){
             return;
         }
-        this.setDefaultState(
-                this.stateManager.getDefaultState()
-                        .with(ENABLED, true)
-                        .with(FACING, Direction.NORTH)
+        this.registerDefaultState(
+                this.stateDefinition.any()
+                        .setValue(ENABLED, true)
+                        .setValue(FACING, Direction.NORTH)
         );
     }
 
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(
-                ENABLED,
-                FACING
-        );
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(ENABLED, FACING);
     }
 
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
-        Direction facing = ctx.getHorizontalPlayerFacing().getOpposite();
-        PlayerEntity player = ctx.getPlayer();
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        Direction facing = ctx.getHorizontalDirection().getOpposite();
+        Player player = ctx.getPlayer();
 
         if(player == null){
-            return this.getDefaultState();
+            return this.defaultBlockState();
         }
 
-        boolean sneaking = false;//player.isSneaking();
-        if (ctx.getWorld().isClient) {
+        boolean sneaking = false;
+        if (ctx.getLevel().isClientSide) {
             sneaking = ConveyorBeltsClient.invertBeltPlacement;
         }
         else{
-            Boolean getInv = ConveyorBelts.invertBeltPlacementOfPlayer.get(player.getUuid());
+            Boolean getInv = ConveyorBelts.invertBeltPlacementOfPlayer.get(player.getUUID());
             sneaking = getInv != null && getInv;
         }
 
         if(sneaking){
             facing = facing.getOpposite();
-
-            /*
-            if(side.getOffsetY() == 0){
-                facing = side;
-            }
-            */
         }
 
-        return this.getDefaultState()
-                .with(ENABLED, !ctx.getWorld().isReceivingRedstonePower(ctx.getBlockPos()))
-                .with(FACING, facing)
-        ;
+        return this.defaultBlockState()
+                .setValue(ENABLED, !ctx.getLevel().hasNeighborSignal(ctx.getClickedPos()))
+                .setValue(FACING, facing);
     }
 
     @Override
-    public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return VoxelShapes.cuboid(0.0f, 0.0f, 0.0f, 1.0f, 0.375f, 1.0f);
+    public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return Shapes.box(0.0f, 0.0f, 0.0f, 1.0f, 0.375f, 1.0f);
     }
 
     @Override
-    public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
+    public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean moved) {
         if (state.getBlock() != newState.getBlock()) {
             BlockEntity blockEntity = world.getBlockEntity(pos);
             if (blockEntity instanceof ConveyorBeltBlockEntity conveyorBeltBlockEntity) {
-                //---
+                for(int i = 0; i < conveyorBeltBlockEntity.getContainerSize(); ++i) {
+                    ItemStack stack = conveyorBeltBlockEntity.getItem(i);
 
-                //ItemScatterer.spawn(world, pos, (ConveyorBeltBlockEntity)blockEntity);//Replace with the below so does not drop filter items
-                for(int i = 0; i < conveyorBeltBlockEntity.size(); ++i) {
-                    ItemStack stack = conveyorBeltBlockEntity.getStack(i);
-
-                    NbtCompound stackNbt = stack.getOrCreateNbt();
+                    CompoundTag stackNbt = stack.getOrCreateTag();
                     if(!stackNbt.getBoolean("IsFilterItem")){
-                        ItemScatterer.spawn(world, pos.getX(), pos.getY(), pos.getZ(), stack);
+                        Containers.dropItemStack(world, pos.getX(), pos.getY(), pos.getZ(), stack);
                     }
                 }
 
-                //---
-
-                // update comparators
-                world.updateComparators(pos,this);
+                world.updateNeighbourForOutputSignal(pos, this);
             }
-            super.onStateReplaced(state, world, pos, newState, moved);
+            super.onRemove(state, world, pos, newState, moved);
         }
     }
 
     @Override
-    public boolean hasComparatorOutput(BlockState state) {
+    public boolean hasAnalogOutputSignal(BlockState state) {
         return true;
     }
 
     @Override
-    public int getComparatorOutput(BlockState state, World world, BlockPos pos) {
-        return ScreenHandler.calculateComparatorOutput(world.getBlockEntity(pos));
+    public int getAnalogOutputSignal(BlockState state, Level world, BlockPos pos) {
+        return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(world.getBlockEntity(pos));
     }
 
     @Override
-    public BlockRenderType getRenderType(BlockState state) {
-        //With inheriting from BlockWithEntity this defaults to INVISIBLE, so we need to change that!
-        return BlockRenderType.MODEL;
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if(player.getStackInHand(Hand.MAIN_HAND).getItem() instanceof ConveyorBeltBockItem || player.getStackInHand(Hand.OFF_HAND).getItem() instanceof ConveyorBeltBockItem){
-            //Holding a belt
-            player.sendMessage(Text.translatable("text.conveyorbelts.belt_place_on_belt.message").formatted(Formatting.GRAY), true);
+    public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if(player.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof ConveyorBeltBockItem || player.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof ConveyorBeltBockItem){
+            player.displayClientMessage(Component.translatable("text.conveyorbelts.belt_place_on_belt.message").withStyle(ChatFormatting.GRAY), true);
 
-            return ActionResult.PASS;//Allow placing of belt on this without shifting
+            return InteractionResult.PASS;
         }
 
-        if (!world.isClient) {
-            //This will call the createScreenHandlerFactory method from BlockWithEntity, which will return our blockEntity casted to
-            //a namedScreenHandlerFactory. If your block class does not extend BlockWithEntity, it needs to implement createScreenHandlerFactory.
-            NamedScreenHandlerFactory screenHandlerFactory = state.createScreenHandlerFactory(world, pos);
+        if (!world.isClientSide) {
+            MenuProvider screenHandlerFactory = state.getMenuProvider(world, pos);
 
             if (screenHandlerFactory != null) {
-                //With this call the server will request the client to open the appropriate Screenhandler
-                player.openHandledScreen(screenHandlerFactory);
+                player.openMenu(screenHandlerFactory);
             }
         }
 
-        return ActionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
-    public void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
-        if (!oldState.isOf(state.getBlock())) {
+    @Override
+    public void onPlace(BlockState state, Level world, BlockPos pos, BlockState oldState, boolean moved) {
+        if (!oldState.is(state.getBlock())) {
             this.updateEnabled(world, pos, state);
         }
     }
 
-    public void neighborUpdate(BlockState state, World world, BlockPos pos, Block block, BlockPos fromPos, boolean notify) {
+    @Override
+    public void neighborChanged(BlockState state, Level world, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
         this.updateEnabled(world, pos, state);
     }
 
-    private void updateEnabled(World world, BlockPos pos, BlockState state) {
-        boolean bl = !world.isReceivingRedstonePower(pos);
-        if (bl != state.get(ENABLED)) {
-            world.setBlockState(pos, state.with(ENABLED, bl), 2);
+    private void updateEnabled(Level world, BlockPos pos, BlockState state) {
+        boolean bl = !world.hasNeighborSignal(pos);
+        if (bl != state.getValue(ENABLED)) {
+            world.setBlock(pos, state.setValue(ENABLED, bl), 2);
         }
     }
 
     @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return null;
     }
 
     @Override
-    public void onSteppedOn(World world, BlockPos pos, BlockState state, Entity entity) {
+    public void stepOn(Level world, BlockPos pos, BlockState state, Entity entity) {
 
-        if(!state.get(ConveyorBelt.ENABLED)){
+        if(!state.getValue(ConveyorBelt.ENABLED)){
             return;
         }
 
         if(entity instanceof LivingEntity){
             LivingEntity le = (LivingEntity)entity;
-            if(!le.isSneaking()) {
-                Direction direction = state.get(ConveyorBelt.FACING);
-                Vec3i vectorI = direction.getVector();
-                Vec3d vector = new Vec3d(vectorI.getX(), vectorI.getY(), vectorI.getZ());
+            if(!le.isShiftKeyDown()) {
+                Direction direction = state.getValue(ConveyorBelt.FACING);
+                Vec3i vectorI = direction.getNormal();
+                Vec3 vector = new Vec3(vectorI.getX(), vectorI.getY(), vectorI.getZ());
                 moveEntityOn(vector, le);
             }
         }
 
-        super.onSteppedOn(world, pos, state, entity);
+        super.stepOn(world, pos, state, entity);
     }
 
-    public void moveEntityOn(Vec3d vector, LivingEntity livingEntity){
-        vector = vector.multiply(1.5f);
+    public void moveEntityOn(Vec3 vector, LivingEntity livingEntity){
+        vector = vector.scale(1.5f);
         moveEntityOn2(vector, livingEntity);
     }
 
-    public void moveEntityOn2(Vec3d vector, LivingEntity livingEntity){
-        livingEntity.addVelocity(vector.getX(), vector.getY(), vector.getZ());
+    public void moveEntityOn2(Vec3 vector, LivingEntity livingEntity){
+        livingEntity.push(vector.x(), vector.y(), vector.z());
     }
 
-    public Identifier getNextCycleBeltType(){
+    public ResourceLocation getNextCycleBeltType(){
         return null;
     }
 }

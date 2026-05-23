@@ -1,55 +1,53 @@
 package uk.co.cablepost.conveyorbelts.robotic_arm.base;
 
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.player.Inventory;
 import uk.co.cablepost.conveyorbelts.ConveyorBelts;
 import uk.co.cablepost.conveyorbelts.network.ConveyorBeltsNetworking;
 
-public class RoboticArmScreen extends HandledScreen<RoboticArmScreenHandler> {
-    public Identifier TEXTURE = new Identifier(ConveyorBelts.MOD_ID, "textures/gui/container/robotic_arm.png");
+public class RoboticArmScreen extends AbstractContainerScreen<RoboticArmScreenHandler> {
+    public ResourceLocation TEXTURE = new ResourceLocation(ConveyorBelts.MOD_ID, "textures/gui/container/robotic_arm.png");
 
     public boolean insertSide;
     public boolean insertTop;
 
-    public RoboticArmScreen(RoboticArmScreenHandler handler, PlayerInventory inventory, Text title) {
+    public RoboticArmScreen(RoboticArmScreenHandler handler, Inventory inventory, Component title) {
         super(handler, inventory, title);
     }
 
     @Override
-    protected void drawBackground(DrawContext context, float delta, int mouseX, int mouseY) {
-        int x = (width - backgroundWidth) / 2;
-        int y = (height - backgroundHeight) / 2;
-        context.drawTexture(TEXTURE, x, y, 0, 0, backgroundWidth, backgroundHeight);
+    protected void renderBg(GuiGraphics context, float delta, int mouseX, int mouseY) {
+        int x = (width - imageWidth) / 2;
+        int y = (height - imageHeight) / 2;
+        context.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
 
-        //Insert mode select
+        context.drawString(this.font, Component.literal("Insert:"), x + 120, y + 27, 4210752, false);
+        context.drawString(this.font, Component.literal("Side"), x + 131, y + 39, 4210752, false);
+        context.drawString(this.font, Component.literal("Top"), x + 131, y + 51, 4210752, false);
 
-        context.drawText(this.textRenderer, Text.of("Insert:"), x + 120, y + 27, 4210752, false);
-        context.drawText(this.textRenderer, Text.of("Side"), x + 131, y + 39, 4210752, false);
-        context.drawText(this.textRenderer, Text.of("Top"), x + 131, y + 51, 4210752, false);
-
-        getInsertMode();//Do it each frame in-case another player is updating it also
+        getInsertMode();
 
         if(insertSide){
-            context.drawText(this.textRenderer, Text.of("x"), x + 121, y + 39, 0xffffff, false);
+            context.drawString(this.font, Component.literal("x"), x + 121, y + 39, 0xffffff, false);
         }
 
         if(insertTop){
-            context.drawText(this.textRenderer, Text.of("x"), x + 121, y + 51, 0xffffff, false);
+            context.drawString(this.font, Component.literal("x"), x + 121, y + 51, 0xffffff, false);
         }
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (client == null || client.player == null || client.player.isSpectator()) {
+        if (minecraft == null || minecraft.player == null || minecraft.player.isSpectator()) {
             return super.mouseClicked(mouseX, mouseY, button);
         }
 
-        int x = (this.width - this.backgroundWidth) / 2;
-        int y = (this.height - this.backgroundHeight) / 2;
+        int x = (this.width - this.imageWidth) / 2;
+        int y = (this.height - this.imageHeight) / 2;
 
         double mx = mouseX - x;
         double my = mouseY - y;
@@ -57,13 +55,13 @@ public class RoboticArmScreen extends HandledScreen<RoboticArmScreenHandler> {
         if(mx >= 120 && mx <= 127){
             if(my >= 40 && my <= 47){
                 insertSide = !insertSide;
-                client.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.3f, 1.0f);
+                minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.3f, 1.0f);
                 applyInsertMode();
             }
 
             if(my >= 52 && my <= 59){
                 insertTop = !insertTop;
-                client.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.3f, 1.0f);
+                minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.3f, 1.0f);
                 applyInsertMode();
             }
         }
@@ -72,17 +70,15 @@ public class RoboticArmScreen extends HandledScreen<RoboticArmScreenHandler> {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
-        this.drawMouseoverTooltip(context, mouseX, mouseY);
+        this.renderTooltip(context, mouseX, mouseY);
     }
-
 
     @Override
     protected void init() {
         super.init();
-        // Center the title
-        titleX = (backgroundWidth - textRenderer.getWidth(title)) / 2;
+        titleLabelX = (imageWidth - this.font.width(title)) / 2;
     }
 
     private void applyInsertMode(){
@@ -104,7 +100,7 @@ public class RoboticArmScreen extends HandledScreen<RoboticArmScreenHandler> {
     }
 
     private void getInsertMode(){
-        int insertMode = handler.getSelectedInsertMode();
+        int insertMode = menu.getSelectedInsertMode();
 
         if(insertMode == RoboticArmBlockEntity.INSERT_MODE_SIDE_TOP){
             insertSide = true;

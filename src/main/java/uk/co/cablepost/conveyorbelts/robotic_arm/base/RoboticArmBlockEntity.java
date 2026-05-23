@@ -1,28 +1,29 @@
 package uk.co.cablepost.conveyorbelts.robotic_arm.base;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.block.entity.HopperBlockEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.inventory.Inventories;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.inventory.SidedInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.listener.ClientPlayPacketListener;
-import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
-import net.minecraft.screen.NamedScreenHandlerFactory;
-import net.minecraft.screen.PropertyDelegate;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.collection.DefaultedList;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.blockEntity.ConveyorBeltBlockEntity;
 import uk.co.cablepost.conveyorbelts.blockEntity.FilterConveyorBeltBlockEntity;
@@ -30,8 +31,8 @@ import uk.co.cablepost.conveyorbelts.robotic_arm.base.util.GetCanMoveResp;
 
 import java.util.stream.IntStream;
 
-public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHandlerFactory, SidedInventory, Inventory {
-    public DefaultedList<ItemStack> items = DefaultedList.ofSize(1, ItemStack.EMPTY);
+public class RoboticArmBlockEntity extends BlockEntity implements MenuProvider, WorldlyContainer, Container {
+    public NonNullList<ItemStack> items = NonNullList.withSize(1, ItemStack.EMPTY);
 
     public int movementProgress = 0;
     public int maxMovementProgress = 1000;
@@ -50,28 +51,23 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
     }
 
     @Override
-    public void writeNbt(NbtCompound tag) {
+    public void saveAdditional(CompoundTag tag) {
 
-        Inventories.writeNbt(tag, items);
+        ContainerHelper.saveAllItems(tag, items);
         tag.putInt("MovementProgress", movementProgress);
-        //tag.putInt("MaxMovementProgress", maxMovementProgress);
         tag.putBoolean("ActuallyHoldingItem", actuallyHoldingItem);
 
         tag.putInt("InsertMode", insertMode);
 
-        super.writeNbt(tag);
+        super.saveAdditional(tag);
     }
 
     @Override
-    public void readNbt(NbtCompound tag) {
-        super.readNbt(tag);
+    public void load(CompoundTag tag) {
+        super.load(tag);
 
-        Inventories.readNbt(tag, items);
+        ContainerHelper.loadAllItems(tag, items);
         movementProgress = tag.getInt("MovementProgress");
-        //maxMovementProgress = tag.getInt("MaxMovementProgress");
-        //if(maxMovementProgress == 0){
-        //    maxMovementProgress = 100;
-        //}
         actuallyHoldingItem = tag.getBoolean("ActuallyHoldingItem");
 
         insertMode = tag.getInt("InsertMode");
@@ -79,18 +75,18 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
 
     @Nullable
     @Override
-    public Packet<ClientPlayPacketListener> toUpdatePacket() {
-        return BlockEntityUpdateS2CPacket.create(this);
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
-    public NbtCompound toInitialChunkDataNbt() {
-        return createNbt();
+    public CompoundTag getUpdateTag() {
+        return saveWithoutMetadata();
     }
 
     public static int PROPERTY_DELEGATE_SIZE = 1;
 
-    protected final PropertyDelegate propertyDelegate = new PropertyDelegate(){
+    protected final ContainerData ContainerData = new ContainerData(){
         @Override
         public int get(int index) {
             if (index == 0) {
@@ -107,26 +103,24 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
         }
 
         @Override
-        public int size() {
+        public int getCount() {
             return PROPERTY_DELEGATE_SIZE;
         }
     };
 
     @Override
-    public Text getDisplayName() {
-        return Text.translatable(getCachedState().getBlock().getTranslationKey());
+    public Component getDisplayName() {
+        return Component.translatable(getBlockState().getBlock().getDescriptionId());
     }
 
     @Override
-    public ScreenHandler createMenu(int syncId, PlayerInventory inv, PlayerEntity player) {
-        //We provide *this* to the screenHandler as our class Implements Inventory
-        //Only the Server has the Inventory at the start, this will be synced to the client in the ScreenHandler
-        return new RoboticArmScreenHandler(syncId, inv, this, propertyDelegate);
+    public AbstractContainerMenu createMenu(int syncId, Inventory inv, Player player) {
+        return new RoboticArmScreenHandler(syncId, inv, this, ContainerData);
     }
 
-    public static void clientTick(World world, BlockPos pos, BlockState state, RoboticArmBlockEntity blockEntity) {
+    public static void clientTick(Level level, BlockPos pos, BlockState state, RoboticArmBlockEntity blockEntity) {
 
-        if(!state.get(RoboticArmBlock.ENABLED)){
+        if(!state.getValue(RoboticArmBlock.ENABLED)){
             return;
         }
 
@@ -135,8 +129,8 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
         }
     }
 
-    public static void serverTick(World world, BlockPos pos, BlockState state, RoboticArmBlockEntity blockEntity) {
-        if(!state.get(RoboticArmBlock.ENABLED)){
+    public static void serverTick(Level level, BlockPos pos, BlockState state, RoboticArmBlockEntity blockEntity) {
+        if(!state.getValue(RoboticArmBlock.ENABLED)){
             return;
         }
 
@@ -145,28 +139,28 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
         if(blockEntity.movementProgress < blockEntity.maxMovementProgress){
             blockEntity.movementProgress ++;
             if(blockEntity.movementProgress == 1){
-                toMarkDirty = true;//So client knows has started moving
+                toMarkDirty = true;
             }
         }
 
         if(blockEntity.movementProgress >= blockEntity.maxMovementProgress) {
-            ItemStack itemStack = blockEntity.getStack(0);
+            ItemStack itemStack = blockEntity.getItem(0);
 
-            Inventory outputInventory = HopperBlockEntity.getInventoryAt(world, pos.offset(state.get(RoboticArmBlock.FACING)));
+            Container outputInventory = HopperBlockEntity.getContainerAt(level, pos.relative(state.getValue(RoboticArmBlock.FACING)));
 
             int[] outputAvailableSlots = new int[0];
             int[] outputAvailableSlotsFallback = new int[0];
 
-            Direction insertDirection = state.get(RoboticArmBlock.FACING).getOpposite();
+            Direction insertDirection = state.getValue(RoboticArmBlock.FACING).getOpposite();
             Direction fallbackInsertDirection = Direction.UP;
 
             if(outputInventory != null) {
-                if (outputInventory instanceof SidedInventory si) {
+                if (outputInventory instanceof WorldlyContainer si) {
                     if(blockEntity.insertMode == RoboticArmBlockEntity.INSERT_MODE_SIDE || blockEntity.insertMode == RoboticArmBlockEntity.INSERT_MODE_SIDE_TOP) {
-                        outputAvailableSlots = si.getAvailableSlots(state.get(RoboticArmBlock.FACING).getOpposite());
+                        outputAvailableSlots = si.getSlotsForFace(state.getValue(RoboticArmBlock.FACING).getOpposite());
                     }
                     if(blockEntity.insertMode == RoboticArmBlockEntity.INSERT_MODE_TOP || blockEntity.insertMode == RoboticArmBlockEntity.INSERT_MODE_SIDE_TOP) {
-                        outputAvailableSlotsFallback = si.getAvailableSlots(Direction.UP);
+                        outputAvailableSlotsFallback = si.getSlotsForFace(Direction.UP);
                     }
 
                     if(outputInventory instanceof ConveyorBeltBlockEntity && !(outputInventory instanceof FilterConveyorBeltBlockEntity)){
@@ -176,61 +170,52 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
                 }
                 else{
                     if(blockEntity.insertMode != RoboticArmBlockEntity.INSERT_MODE_NONE) {
-                        outputAvailableSlots = IntStream.range(0, outputInventory.size()).toArray();
+                        outputAvailableSlots = IntStream.range(0, outputInventory.getContainerSize()).toArray();
                     }
                 }
             }
 
             if (itemStack.isEmpty()) {
-                //If can insert into target
-                //Try to pick that type of item up
-
-                Inventory inputInventory = HopperBlockEntity.getInventoryAt(world, pos.offset(state.get(RoboticArmBlock.FACING).getOpposite()));
+                Container inputInventory = HopperBlockEntity.getContainerAt(level, pos.relative(state.getValue(RoboticArmBlock.FACING).getOpposite()));
 
                 if (inputInventory != null) {
-                    int[] inputAvailableSlots = IntStream.range(0, inputInventory.size()).toArray();
-                    if (inputInventory instanceof SidedInventory si) {
-                        inputAvailableSlots = si.getAvailableSlots(Direction.DOWN);
+                    int[] inputAvailableSlots = IntStream.range(0, inputInventory.getContainerSize()).toArray();
+                    if (inputInventory instanceof WorldlyContainer si) {
+                        inputAvailableSlots = si.getSlotsForFace(Direction.DOWN);
                     }
 
                     for (int slot : inputAvailableSlots) {
-                        ItemStack itemStackToExtract = inputInventory.getStack(slot);
+                        ItemStack itemStackToExtract = inputInventory.getItem(slot);
                         if (itemStackToExtract.isEmpty()) {
                             continue;
                         }
-                        if (inputInventory instanceof SidedInventory sidedInputInventory) {
-                            //if (!sidedInputInventory.canExtract(slot, itemStackToExtract, state.get(RoboticArmBlock.FACING))) {
-                            if (!sidedInputInventory.canExtract(slot, itemStackToExtract, Direction.DOWN)) {
+                        if (inputInventory instanceof WorldlyContainer sidedInputInventory) {
+                            if (!sidedInputInventory.canTakeItemThroughFace(slot, itemStackToExtract, Direction.DOWN)) {
                                 continue;
                             }
                         }
 
-                        //GetCanMoveResp canMove = blockEntity.getCanMove(itemStackToExtract, outputInventory, ArrayUtils.addAll(outputAvailableSlots, outputAvailableSlotsFallback), insertDirection);
                         GetCanMoveResp canMove = blockEntity.getCanMoveMultiple(itemStackToExtract, outputInventory, outputAvailableSlots, outputAvailableSlotsFallback, insertDirection, fallbackInsertDirection);
 
                         if (canMove.canMove > 0 && outputInventory != null) {
-                            canMove.canMove = Math.min(canMove.canMove, blockEntity.maxStackSize);//Take 1 item at a time
+                            canMove.canMove = Math.min(canMove.canMove, blockEntity.maxStackSize);
 
                             ItemStack itemStackTaken = itemStackToExtract.copy();
                             itemStackTaken.setCount(canMove.canMove);
 
-                            blockEntity.setStack(0, itemStackTaken);
-                            inputInventory.removeStack(slot, canMove.canMove);
-                            inputInventory.markDirty();
+                            blockEntity.setItem(0, itemStackTaken);
+                            inputInventory.removeItem(slot, canMove.canMove);
+                            inputInventory.setChanged();
                             toMarkDirty = true;
                             break;
                         }
                     }
                 }
             } else {
-                //Try to insert into target
-                //At side then at top
-                //GetCanMoveResp canMove = blockEntity.getCanMove(itemStack, outputInventory, ArrayUtils.addAll(outputAvailableSlots, outputAvailableSlotsFallback), insertDirection);
                 GetCanMoveResp canMove = blockEntity.getCanMoveMultiple(itemStack, outputInventory, outputAvailableSlots, outputAvailableSlotsFallback, insertDirection, fallbackInsertDirection);
 
                 if (canMove.canMove > 0 && outputInventory != null) {
-                    canMove.canMove = Math.min(canMove.canMove, blockEntity.maxStackSize);//Place 1 item at a time
-
+                    canMove.canMove = Math.min(canMove.canMove, blockEntity.maxStackSize);
 
                     ItemStack insertedStack = canMove.itemStackToInsertOn.isEmpty() ? itemStack.copy() : canMove.itemStackToInsertOn.copy();
                     if (!canMove.itemStackToInsertOn.isEmpty()) {
@@ -239,22 +224,22 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
                     else{
                         insertedStack.setCount(canMove.canMove);
                     }
-                    outputInventory.setStack(canMove.slot, insertedStack);
-                    blockEntity.removeStack(0, canMove.canMove);
-                    outputInventory.markDirty();
+                    outputInventory.setItem(canMove.slot, insertedStack);
+                    blockEntity.removeItem(0, canMove.canMove);
+                    outputInventory.setChanged();
                     toMarkDirty = true;
                 }
             }
         }
 
         if(toMarkDirty){
-            blockEntity.markDirty();
+            blockEntity.setChanged();
         }
     }
 
     public GetCanMoveResp getCanMoveMultiple(
             ItemStack itemStack,
-            Inventory outputInventory,
+            Container outputInventory,
             int[] outputAvailableSlots,
             int[] outputAvailableSlotsFallback,
             Direction insertDirection,
@@ -269,7 +254,7 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
         return getCanMove(itemStack, outputInventory, outputAvailableSlotsFallback, fallbackInsertDirection);
     }
 
-    public GetCanMoveResp getCanMove(ItemStack itemStack, Inventory outputInventory, int[] slots, Direction direction){
+    public GetCanMoveResp getCanMove(ItemStack itemStack, Container outputInventory, int[] slots, Direction direction){
 
         if(itemStack.isEmpty()){
             return new GetCanMoveResp();
@@ -280,16 +265,16 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
         }
 
         for (int slot : slots) {
-            ItemStack itemStackToInsertOn = outputInventory.getStack(slot);
-            if (outputInventory instanceof SidedInventory sidedInputInventory) {
-                if (!sidedInputInventory.canInsert(slot, itemStack, direction)) {
+            ItemStack itemStackToInsertOn = outputInventory.getItem(slot);
+            if (outputInventory instanceof WorldlyContainer sidedInputInventory) {
+                if (!sidedInputInventory.canPlaceItemThroughFace(slot, itemStack, direction)) {
                     continue;
                 }
             }
-            if (!itemStackToInsertOn.isEmpty() && !ItemStack.canCombine(itemStack, itemStackToInsertOn)) {
+            if (!itemStackToInsertOn.isEmpty() && !ItemStack.isSameItemSameTags(itemStack, itemStackToInsertOn)) {
                 continue;
             }
-            int canMove = itemStackToInsertOn.isEmpty() ? itemStack.getMaxCount() : itemStackToInsertOn.getMaxCount() - itemStackToInsertOn.getCount();
+            int canMove = itemStackToInsertOn.isEmpty() ? itemStack.getMaxStackSize() : itemStackToInsertOn.getMaxStackSize() - itemStackToInsertOn.getCount();
 
             if (canMove == 0) {
                 continue;
@@ -304,7 +289,7 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
     }
 
     @Override
-    public int size() {
+    public int getContainerSize() {
         return items.size();
     }
 
@@ -320,7 +305,7 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
     }
 
     @Override
-    public ItemStack getStack(int slot) {
+    public ItemStack getItem(int slot) {
         if(slot >= 1) {
             ItemStack stack = items.get(slot);
 
@@ -328,15 +313,12 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
                 return stack;
             }
 
-            //VERY hacky
-            NbtCompound nbt = stack.getOrCreateNbt();
+            CompoundTag nbt = stack.getOrCreateTag();
             if(nbt.getBoolean("IsFilterItem")){
                 StackTraceElement[] stackTraceElements = Thread.currentThread().getStackTrace();
                 StackTraceElement calling = stackTraceElements[2];
                 String callingClass = calling.getClassName();
-                //String callingMethod = calling.getMethodName();
                 if(callingClass.equals("dan200.computercraft.shared.util.ItemStorage$InventoryWrapper")) {
-                    //System.out.println(callingMethod);
                     return ItemStack.EMPTY;
                 }
             }
@@ -346,17 +328,17 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
     }
 
     @Override
-    public ItemStack removeStack(int slot, int amount) {
+    public ItemStack removeItem(int slot, int amount) {
         if(amount == 0){
             return ItemStack.EMPTY;
         }
 
         if(amount == items.get(slot).getCount()){
-            return removeStack(slot);
+            return removeItemNoUpdate(slot);
         }
 
         ItemStack toRet = items.get(slot).copy();
-        items.get(slot).decrement(amount);
+        items.get(slot).shrink(amount);
         toRet.setCount(amount);
 
         movementProgress = maxMovementProgress - 1;
@@ -365,7 +347,7 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
     }
 
     @Override
-    public ItemStack removeStack(int slot) {
+    public ItemStack removeItemNoUpdate(int slot) {
         ItemStack toRet = items.get(slot).copy();
         items.set(slot, ItemStack.EMPTY);
 
@@ -375,50 +357,50 @@ public class RoboticArmBlockEntity extends BlockEntity implements NamedScreenHan
     }
 
     @Override
-    public void setStack(int slot, ItemStack stack) {
+    public void setItem(int slot, ItemStack stack) {
         items.set(slot, stack);
 
         movementProgress = 0;
     }
 
     @Override
-    public void markDirty() {
+    public void setChanged() {
 
-        boolean isServer = this.hasWorld() && !this.getWorld().isClient();
+        boolean isServer = this.hasLevel() && !this.level.isClientSide();
 
         if(isServer){
-            actuallyHoldingItem = !getStack(0).isEmpty();
+            actuallyHoldingItem = !getItem(0).isEmpty();
         }
 
-        super.markDirty();
+        super.setChanged();
 
         if(isServer) {
-            ((ServerWorld) world).getChunkManager().markForUpdate(getPos());
+            ((ServerLevel) this.level).getChunkSource().blockChanged(this.worldPosition);
         }
     }
 
     @Override
-    public boolean canPlayerUse(PlayerEntity player) {
+    public boolean stillValid(Player player) {
         return true;
     }
 
     @Override
-    public int[] getAvailableSlots(Direction side) {
+    public int[] getSlotsForFace(Direction side) {
         return new int[]{0};
     }
 
     @Override
-    public boolean canInsert(int slot, ItemStack stack, @Nullable Direction dir) {
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction dir) {
         return slot == 0 && movementProgress >= maxMovementProgress;
     }
 
     @Override
-    public boolean canExtract(int slot, ItemStack stack, Direction dir) {
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction dir) {
         return slot == 0 && movementProgress >= maxMovementProgress;
     }
 
     @Override
-    public void clear() {
+    public void clearContent() {
         items.clear();
     }
 }

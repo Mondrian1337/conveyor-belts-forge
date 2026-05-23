@@ -1,9 +1,16 @@
 package uk.co.cablepost.conveyorbelts.robotic_arm.base;
 
-import net.minecraft.client.model.*;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.util.math.MatrixStack;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.RenderType;
 
 public class RoboticArmModel extends Model {
     private static final String SHOULDER = "shoulder";
@@ -20,7 +27,7 @@ public class RoboticArmModel extends Model {
     private final ModelPart hand;
 
     public RoboticArmModel(ModelPart root) {
-        super(RenderLayer::getEntitySolid);
+        super(RenderType::entitySolid);
         this.root = root;
 
         this.shoulder = root.getChild(SHOULDER);
@@ -30,117 +37,88 @@ public class RoboticArmModel extends Model {
         this.hand = arm_2.getChild(HAND);
     }
 
-    public static TexturedModelData getTexturedModelData() {
-        ModelData modelData = new ModelData();
-        ModelPartData modelPartData = modelData.getRoot();
+    public static LayerDefinition getTexturedModelData() {
+        MeshDefinition modelData = new MeshDefinition();
+        PartDefinition modelPartData = modelData.getRoot();
 
-        ModelPartData shoulder = modelPartData.addChild(
+        PartDefinition shoulder = modelPartData.addOrReplaceChild(
                 SHOULDER,
-                ModelPartBuilder
+                CubeListBuilder
                         .create()
-                        .uv(0, 0)
-                        .cuboid(-2.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F),
-                ModelTransform.pivot(0.0F, 21.0F, 0.0F)
+                        .texOffs(0, 0)
+                        .addBox(-2.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F),
+                PartPose.offset(0.0F, 21.0F, 0.0F)
         );
 
-        ModelPartData arm_1 = shoulder.addChild(
+        PartDefinition arm_1 = shoulder.addOrReplaceChild(
                 ARM_1,
-                ModelPartBuilder
+                CubeListBuilder
                         .create()
-                        .uv(19, 0)
-                        .cuboid(-1.0F, -10.0F, -1.0F, 2.0F, 8.0F, 2.0F),
-                ModelTransform.pivot(0.0F, 1.0F, 0.0F)
+                        .texOffs(19, 0)
+                        .addBox(-1.0F, -10.0F, -1.0F, 2.0F, 8.0F, 2.0F),
+                PartPose.offset(0.0F, 1.0F, 0.0F)
         );
 
-        ModelPartData elbow = arm_1.addChild(
+        PartDefinition elbow = arm_1.addOrReplaceChild(
                 ELBOW,
-                ModelPartBuilder
+                CubeListBuilder
                         .create()
-                        .uv(0, 0)
-                        .cuboid(-2.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F),
-                ModelTransform.pivot(0.0F, -11.0F, 0.0F)
+                        .texOffs(0, 0)
+                        .addBox(-2.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F),
+                PartPose.offset(0.0F, -11.0F, 0.0F)
         );
 
-        ModelPartData arm_2 = elbow.addChild(
+        PartDefinition arm_2 = elbow.addOrReplaceChild(
                 ARM_2,
-                ModelPartBuilder
+                CubeListBuilder
                         .create()
-                        .uv(19, 0)
-                        .cuboid(-1.0F, -9.0F, -1.0F, 2.0F, 8.0F, 2.0F),
-                ModelTransform.pivot(0.0F, 0.0F, 0.0F)
+                        .texOffs(19, 0)
+                        .addBox(-1.0F, -9.0F, -1.0F, 2.0F, 8.0F, 2.0F),
+                PartPose.offset(0.0F, 0.0F, 0.0F)
         );
 
-        /*
-        arm_2.addChild(
+        arm_2.addOrReplaceChild(
                 HAND,
-                ModelPartBuilder
+                CubeListBuilder
                         .create()
-                        .uv(0, 14)
-                        .cuboid(-4.0F, -2.0F, -2.0F, 8.0F, 2.0F, 4.0F),
-                ModelTransform.pivot(0.0F, -8.0F, 0.0F)
+                        .texOffs(0, 14)
+                        .addBox(-3.0F, -2.0F, -2.0F, 6.0F, 2.0F, 4.0F),
+                PartPose.offset(0.0F, -8.0F, 0.0F)
         );
 
-        arm_2.addChild(
+        arm_2.addOrReplaceChild(
                 "finger_1",
-                ModelPartBuilder
+                CubeListBuilder
                         .create()
-                        .uv(0, 25)
-                        .cuboid(3.0F, -5.0F, -2.0F, 1.0F, 3.0F, 4.0F),
-                ModelTransform.pivot(0.0F, -8.0F, 0.0F)
+                        .texOffs(0, 25)
+                        .addBox(2.0F, -5.0F, -2.0F, 1.0F, 3.0F, 4.0F),
+                PartPose.offset(0.0F, -8.0F, 0.0F)
         );
 
-        arm_2.addChild(
+        arm_2.addOrReplaceChild(
                 "finger_2",
-                ModelPartBuilder
+                CubeListBuilder
                         .create()
-                        .uv(0, 25)
-                        .cuboid(-4.0F, -5.0F, -2.0F, 1.0F, 3.0F, 4.0F),
-                ModelTransform.pivot(0.0F, -8.0F, 0.0F)
-        );
-        */
-
-        arm_2.addChild(
-                HAND,
-                ModelPartBuilder
-                        .create()
-                        .uv(0, 14)
-                        .cuboid(-3.0F, -2.0F, -2.0F, 6.0F, 2.0F, 4.0F),
-                ModelTransform.pivot(0.0F, -8.0F, 0.0F)
+                        .texOffs(0, 25)
+                        .addBox(-3.0F, -5.0F, -2.0F, 1.0F, 3.0F, 4.0F),
+                PartPose.offset(0.0F, -8.0F, 0.0F)
         );
 
-        arm_2.addChild(
-                "finger_1",
-                ModelPartBuilder
-                        .create()
-                        .uv(0, 25)
-                        .cuboid(2.0F, -5.0F, -2.0F, 1.0F, 3.0F, 4.0F),
-                ModelTransform.pivot(0.0F, -8.0F, 0.0F)
-        );
-
-        arm_2.addChild(
-                "finger_2",
-                ModelPartBuilder
-                        .create()
-                        .uv(0, 25)
-                        .cuboid(-3.0F, -5.0F, -2.0F, 1.0F, 3.0F, 4.0F),
-                ModelTransform.pivot(0.0F, -8.0F, 0.0F)
-        );
-
-        return TexturedModelData.of(modelData, 64, 32);
+        return LayerDefinition.create(modelData, 64, 32);
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float alpha) {
+    public void renderToBuffer(PoseStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float alpha) {
         this.renderArm(matrices, vertices, light, overlay, red, green, blue, alpha);
     }
 
-    public void renderArm(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float alpha) {
+    public void renderArm(PoseStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float alpha) {
         this.root.render(matrices, vertices, light, overlay, red, green, blue, alpha);
     }
 
     public void setArmAngles(float shoulderYaw, float arm_1_pitch, float elbow_pitch) {
-        shoulder.yaw = shoulderYaw;
-        arm_1.pitch = arm_1_pitch;
-        elbow.pitch = elbow_pitch;
+        shoulder.yRot = shoulderYaw;
+        arm_1.xRot = arm_1_pitch;
+        elbow.xRot = elbow_pitch;
     }
 }

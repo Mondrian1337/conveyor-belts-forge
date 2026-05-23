@@ -1,6 +1,6 @@
 package uk.co.cablepost.conveyorbelts.robotic_arm.base.util;
 
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.item.ItemStack;
 
 public class GetCanMoveResp {
     public int canMove;

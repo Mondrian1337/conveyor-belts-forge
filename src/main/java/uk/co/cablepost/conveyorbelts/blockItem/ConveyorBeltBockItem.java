@@ -1,10 +1,10 @@
 package uk.co.cablepost.conveyorbelts.blockItem;
 
-import net.minecraft.block.Block;
-import net.minecraft.item.BlockItem;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.block.Block;
 
 public class ConveyorBeltBockItem extends BlockItem {
-    public ConveyorBeltBockItem(Block block, Settings settings) {
-        super(block, settings);
+    public ConveyorBeltBockItem(Block block, Properties properties) {
+        super(block, properties);
     }
 }

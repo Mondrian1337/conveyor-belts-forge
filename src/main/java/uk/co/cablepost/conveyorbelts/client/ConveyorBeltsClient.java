@@ -1,11 +1,11 @@
 package uk.co.cablepost.conveyorbelts.client;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.ingame.HandledScreens;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.render.entity.model.EntityModelLayer;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
@@ -27,11 +27,11 @@ import uk.co.cablepost.conveyorbelts.screen.FilterConveyorBeltScreen;
 
 public class ConveyorBeltsClient {
 
-    public static KeyBinding beltPlacementKeyBinding;
+    public static KeyMapping beltPlacementKeyBinding;
     public static boolean invertBeltPlacement = false;
 
 
-    public static final EntityModelLayer ROBOTIC_ARM_MODEL_LAYER = new EntityModelLayer(new Identifier(ConveyorBelts.MOD_ID, "robotic_arm_model_layer"), "main");//https://discord.com/channels/507304429255393322/807617488313516032/971248602196377600
+    public static final ModelLayerLocation ROBOTIC_ARM_MODEL_LAYER = new ModelLayerLocation(new ResourceLocation(ConveyorBelts.MOD_ID, "robotic_arm_model_layer"), "main");//https://discord.com/channels/507304429255393322/807617488313516032/971248602196377600
 
     public static void register(IEventBus modEventBus) {
         modEventBus.addListener(ConveyorBeltsClient::clientSetup);
@@ -44,45 +44,45 @@ public class ConveyorBeltsClient {
     private static void clientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             // Conveyor SCREENS
-            HandledScreens.register(ConveyorBelts.CONVEYOR_BELT_SCREEN_HANDLER, ConveyorBeltScreen::new);
-            HandledScreens.register(ConveyorBelts.FILTER_CONVEYOR_BELT_SCREEN_HANDLER, FilterConveyorBeltScreen::new);
+            MenuScreens.register(ConveyorBelts.CONVEYOR_BELT_MENU.get(), ConveyorBeltScreen::new);
+            MenuScreens.register(ConveyorBelts.FILTER_CONVEYOR_BELT_MENU.get(), FilterConveyorBeltScreen::new);
 
             // Arm SCREENS
-            HandledScreens.register(ConveyorBelts.ROBOTIC_ARM_SCREEN_HANDLER, RoboticArmScreen::new);
-            HandledScreens.register(ConveyorBelts.FILTER_ROBOTIC_ARM_SCREEN_HANDLER, FilterRoboticArmScreen::new);
+            MenuScreens.register(ConveyorBelts.ROBOTIC_ARM_MENU.get(), RoboticArmScreen::new);
+            MenuScreens.register(ConveyorBelts.FILTER_ROBOTIC_ARM_MENU.get(), FilterRoboticArmScreen::new);
         });
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         //==== REGULAR ====
-        event.registerBlockEntityRenderer(ConveyorBelts.WOOD_CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(ConveyorBelts.IRON_CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(ConveyorBelts.GOLD_CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ConveyorBelts.WOOD_CONVEYOR_BELT_BLOCK_ENTITY.get(), ConveyorBeltBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ConveyorBelts.IRON_CONVEYOR_BELT_BLOCK_ENTITY.get(), ConveyorBeltBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ConveyorBelts.GOLD_CONVEYOR_BELT_BLOCK_ENTITY.get(), ConveyorBeltBlockEntityRenderer::new);
 
         //==== SLOPED UP ====
-        event.registerBlockEntityRenderer(ConveyorBelts.WOOD_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(ConveyorBelts.IRON_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(ConveyorBelts.GOLD_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ConveyorBelts.WOOD_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY.get(), ConveyorBeltBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ConveyorBelts.IRON_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY.get(), ConveyorBeltBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ConveyorBelts.GOLD_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY.get(), ConveyorBeltBlockEntityRenderer::new);
 
         //==== SLOPED DOWN ====
-        event.registerBlockEntityRenderer(ConveyorBelts.WOOD_SLOPED_CONVEYOR_BELT_DOWN_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(ConveyorBelts.IRON_SLOPED_CONVEYOR_BELT_DOWN_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(ConveyorBelts.GOLD_SLOPED_CONVEYOR_BELT_DOWN_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ConveyorBelts.WOOD_SLOPED_CONVEYOR_BELT_DOWN_BLOCK_ENTITY.get(), ConveyorBeltBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ConveyorBelts.IRON_SLOPED_CONVEYOR_BELT_DOWN_BLOCK_ENTITY.get(), ConveyorBeltBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ConveyorBelts.GOLD_SLOPED_CONVEYOR_BELT_DOWN_BLOCK_ENTITY.get(), ConveyorBeltBlockEntityRenderer::new);
 
         //==== FILTER ====
-        event.registerBlockEntityRenderer(ConveyorBelts.WOOD_FILTER_CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(ConveyorBelts.IRON_FILTER_CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(ConveyorBelts.GOLD_FILTER_CONVEYOR_BELT_BLOCK_ENTITY, ConveyorBeltBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ConveyorBelts.WOOD_FILTER_CONVEYOR_BELT_BLOCK_ENTITY.get(), ConveyorBeltBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ConveyorBelts.IRON_FILTER_CONVEYOR_BELT_BLOCK_ENTITY.get(), ConveyorBeltBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ConveyorBelts.GOLD_FILTER_CONVEYOR_BELT_BLOCK_ENTITY.get(), ConveyorBeltBlockEntityRenderer::new);
 
-        event.registerBlockEntityRenderer(ConveyorBelts.WOOD_ROBOTIC_ARM_BLOCK_ENTITY, RoboticArmBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(ConveyorBelts.IRON_ROBOTIC_ARM_BLOCK_ENTITY, RoboticArmBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(ConveyorBelts.GOLD_ROBOTIC_ARM_BLOCK_ENTITY, RoboticArmBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(ConveyorBelts.NETHERITE_ROBOTIC_ARM_BLOCK_ENTITY, RoboticArmBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ConveyorBelts.WOOD_ROBOTIC_ARM_BLOCK_ENTITY.get(), RoboticArmBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ConveyorBelts.IRON_ROBOTIC_ARM_BLOCK_ENTITY.get(), RoboticArmBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ConveyorBelts.GOLD_ROBOTIC_ARM_BLOCK_ENTITY.get(), RoboticArmBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ConveyorBelts.NETHERITE_ROBOTIC_ARM_BLOCK_ENTITY.get(), RoboticArmBlockEntityRenderer::new);
 
-        event.registerBlockEntityRenderer(ConveyorBelts.WOOD_FILTER_ROBOTIC_ARM_BLOCK_ENTITY, RoboticArmBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(ConveyorBelts.IRON_FILTER_ROBOTIC_ARM_BLOCK_ENTITY, RoboticArmBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(ConveyorBelts.GOLD_FILTER_ROBOTIC_ARM_BLOCK_ENTITY, RoboticArmBlockEntityRenderer::new);
-        event.registerBlockEntityRenderer(ConveyorBelts.NETHERITE_FILTER_ROBOTIC_ARM_BLOCK_ENTITY, RoboticArmBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ConveyorBelts.WOOD_FILTER_ROBOTIC_ARM_BLOCK_ENTITY.get(), RoboticArmBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ConveyorBelts.IRON_FILTER_ROBOTIC_ARM_BLOCK_ENTITY.get(), RoboticArmBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ConveyorBelts.GOLD_FILTER_ROBOTIC_ARM_BLOCK_ENTITY.get(), RoboticArmBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ConveyorBelts.NETHERITE_FILTER_ROBOTIC_ARM_BLOCK_ENTITY.get(), RoboticArmBlockEntityRenderer::new);
     }
 
     private static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
@@ -90,9 +90,9 @@ public class ConveyorBeltsClient {
     }
 
     private static void registerKeyMappings(RegisterKeyMappingsEvent event) {
-        beltPlacementKeyBinding = new KeyBinding(
+        beltPlacementKeyBinding = new KeyMapping(
                 "key.conveyorbelts.belt_key", // The translation key of the keybinding's name
-                InputUtil.Type.KEYSYM, // The type of the keybinding, KEYSYM for keyboard, MOUSE for mouse.
+                InputConstants.Type.KEYSYM, // The type of the keybinding, KEYSYM for keyboard, MOUSE for mouse.
                 GLFW.GLFW_KEY_R, // The keycode of the key
                 "category.conveyorbelts" // The translation key of the keybinding's category.
         );
@@ -105,7 +105,7 @@ public class ConveyorBeltsClient {
             return;
         }
 
-        while (beltPlacementKeyBinding.wasPressed()) {
+        while (beltPlacementKeyBinding.consumeClick()) {
             onBeltKey();
         }
     }
@@ -117,12 +117,12 @@ public class ConveyorBeltsClient {
     }
 
     public static void onBeltKey(){
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
         if(client.player == null){
             return;
         }
 
-        if(client.player.isSneaking()){
+        if(client.player.isShiftKeyDown()){
             cycleBeltElevationType();
         }
         else {

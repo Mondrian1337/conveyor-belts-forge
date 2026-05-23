@@ -1,12 +1,12 @@
 package uk.co.cablepost.conveyorbelts.network;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.registry.Registries;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
@@ -24,7 +24,7 @@ public final class ConveyorBeltsNetworking {
     private static final String PROTOCOL_VERSION = "1";
 
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            new Identifier(ConveyorBelts.MOD_ID, "main"),
+            new ResourceLocation(ConveyorBelts.MOD_ID, "main"),
             () -> PROTOCOL_VERSION,
             PROTOCOL_VERSION::equals,
             PROTOCOL_VERSION::equals
@@ -74,12 +74,12 @@ public final class ConveyorBeltsNetworking {
     }
 
     public record UpdateInvertBeltPlacementPacket(boolean invert, boolean sendChatMessage) {
-        public static void encode(UpdateInvertBeltPlacementPacket packet, PacketByteBuf buf) {
+        public static void encode(UpdateInvertBeltPlacementPacket packet, FriendlyByteBuf buf) {
             buf.writeBoolean(packet.invert);
             buf.writeBoolean(packet.sendChatMessage);
         }
 
-        public static UpdateInvertBeltPlacementPacket decode(PacketByteBuf buf) {
+        public static UpdateInvertBeltPlacementPacket decode(FriendlyByteBuf buf) {
             return new UpdateInvertBeltPlacementPacket(buf.readBoolean(), buf.readBoolean());
         }
 
@@ -89,12 +89,12 @@ public final class ConveyorBeltsNetworking {
                 return;
             }
 
-            ConveyorBelts.invertBeltPlacementOfPlayer.put(context.getSender().getUuid(), packet.invert);
+            ConveyorBelts.invertBeltPlacementOfPlayer.put(context.getSender().getUUID(), packet.invert);
             if (packet.sendChatMessage) {
                 if (packet.invert) {
-                    context.getSender().sendMessage(Text.translatable("text.conveyorbelts.belt_will_place_away.message").formatted(Formatting.GRAY), false);
+                    context.getSender().displayClientMessage(Component.translatable("Component.conveyorbelts.belt_will_place_away.message").withStyle(ChatFormatting.GRAY), false);
                 } else {
-                    context.getSender().sendMessage(Text.translatable("text.conveyorbelts.belt_will_place_towards.message").formatted(Formatting.GRAY), false);
+                    context.getSender().displayClientMessage(Component.translatable("Component.conveyorbelts.belt_will_place_towards.message").withStyle(ChatFormatting.GRAY), false);
                 }
             }
             context.setPacketHandled(true);
@@ -102,10 +102,10 @@ public final class ConveyorBeltsNetworking {
     }
 
     public record CycleBeltElevationTypePacket() {
-        public static void encode(CycleBeltElevationTypePacket packet, PacketByteBuf buf) {
+        public static void encode(CycleBeltElevationTypePacket packet, FriendlyByteBuf buf) {
         }
 
-        public static CycleBeltElevationTypePacket decode(PacketByteBuf buf) {
+        public static CycleBeltElevationTypePacket decode(FriendlyByteBuf buf) {
             return new CycleBeltElevationTypePacket();
         }
 
@@ -115,11 +115,11 @@ public final class ConveyorBeltsNetworking {
                 return;
             }
 
-            ItemStack stack = context.getSender().getStackInHand(Hand.MAIN_HAND);
+            ItemStack stack = context.getSender().getItemInHand(InteractionHand.MAIN_HAND);
             if (stack.getItem() instanceof ConveyorBeltBockItem item && item.getBlock() instanceof ConveyorBelt belt) {
-                Identifier next = belt.getNextCycleBeltType();
+                ResourceLocation next = belt.getNextCycleBeltType();
                 if (next != null) {
-                    context.getSender().setStackInHand(Hand.MAIN_HAND, new ItemStack(Registries.ITEM.get(next), stack.getCount()));
+                    context.getSender().setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.get(next), stack.getCount()));
                 }
             }
             context.setPacketHandled(true);
@@ -127,36 +127,36 @@ public final class ConveyorBeltsNetworking {
     }
 
     public record UpdateRoboticArmInsertModePacket(int insertMode) {
-        public static void encode(UpdateRoboticArmInsertModePacket packet, PacketByteBuf buf) {
+        public static void encode(UpdateRoboticArmInsertModePacket packet, FriendlyByteBuf buf) {
             buf.writeVarInt(packet.insertMode);
         }
 
-        public static UpdateRoboticArmInsertModePacket decode(PacketByteBuf buf) {
+        public static UpdateRoboticArmInsertModePacket decode(FriendlyByteBuf buf) {
             return new UpdateRoboticArmInsertModePacket(buf.readVarInt());
         }
 
         public static void handle(UpdateRoboticArmInsertModePacket packet, Supplier<net.minecraftforge.network.NetworkEvent.Context> contextSupplier) {
             net.minecraftforge.network.NetworkEvent.Context context = contextSupplier.get();
-            if (context.getSender() != null && !context.getSender().isSpectator() && context.getSender().currentScreenHandler instanceof RoboticArmScreenHandler screenHandler) {
-                screenHandler.setSelectedInsertMode(packet.insertMode);
+            if (context.getSender() != null && !context.getSender().isSpectator() && context.getSender().containerMenu instanceof RoboticArmScreenHandler abstractContainerMenu) {
+                abstractContainerMenu.setSelectedInsertMode(packet.insertMode);
             }
             context.setPacketHandled(true);
         }
     }
 
     public record UpdateFilterConveyorBeltOutputDirectionsModePacket(int outputDirectionsMode) {
-        public static void encode(UpdateFilterConveyorBeltOutputDirectionsModePacket packet, PacketByteBuf buf) {
+        public static void encode(UpdateFilterConveyorBeltOutputDirectionsModePacket packet, FriendlyByteBuf buf) {
             buf.writeVarInt(packet.outputDirectionsMode);
         }
 
-        public static UpdateFilterConveyorBeltOutputDirectionsModePacket decode(PacketByteBuf buf) {
+        public static UpdateFilterConveyorBeltOutputDirectionsModePacket decode(FriendlyByteBuf buf) {
             return new UpdateFilterConveyorBeltOutputDirectionsModePacket(buf.readVarInt());
         }
 
         public static void handle(UpdateFilterConveyorBeltOutputDirectionsModePacket packet, Supplier<net.minecraftforge.network.NetworkEvent.Context> contextSupplier) {
             net.minecraftforge.network.NetworkEvent.Context context = contextSupplier.get();
-            if (context.getSender() != null && !context.getSender().isSpectator() && context.getSender().currentScreenHandler instanceof FilterConveyorBeltScreenHandler screenHandler) {
-                screenHandler.setOutputDirectionsMode(packet.outputDirectionsMode);
+            if (context.getSender() != null && !context.getSender().isSpectator() && context.getSender().containerMenu instanceof FilterConveyorBeltScreenHandler abstractContainerMenu) {
+                abstractContainerMenu.setOutputDirectionsMode(packet.outputDirectionsMode);
             }
             context.setPacketHandled(true);
         }

@@ -1,43 +1,51 @@
 package uk.co.cablepost.conveyorbelts.block;
 
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityTicker;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.ConveyorBelts;
-import uk.co.cablepost.conveyorbelts.blockEntity.IronConveyorBeltBlockEntity;
 import uk.co.cablepost.conveyorbelts.blockEntity.IronSlopedConveyorBeltUpBlockEntity;
+import net.minecraft.world.level.block.EntityBlock;
 
 public class IronSlopedConveyorBeltUp extends SlopedConveyorBeltUp {
-    public IronSlopedConveyorBeltUp(AbstractBlock.Settings settings) {
+    public IronSlopedConveyorBeltUp(BlockBehaviour.Properties settings) {
         super(settings);
     }
 
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new IronSlopedConveyorBeltUpBlockEntity(pos, state);
     }
 
     @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient ? checkType(type, ConveyorBelts.IRON_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY, IronSlopedConveyorBeltUpBlockEntity::clientTick) : checkType(type, ConveyorBelts.IRON_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY, IronSlopedConveyorBeltUpBlockEntity::serverTick);
+    @SuppressWarnings("unchecked")
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level world, BlockState state, BlockEntityType<T> type) {
+        if (type != ConveyorBelts.IRON_SLOPED_CONVEYOR_BELT_UP_BLOCK_ENTITY.get()) return null;
+        BlockEntityTicker<IronSlopedConveyorBeltUpBlockEntity> ticker;
+        if (world.isClientSide) {
+            ticker = IronSlopedConveyorBeltUpBlockEntity::clientTick;
+        } else {
+            ticker = IronSlopedConveyorBeltUpBlockEntity::serverTick;
+        }
+        return (BlockEntityTicker<T>) ticker;
     }
 
     @Override
-    public void moveEntityOn(Vec3d vector, LivingEntity livingEntity){
-        vector = vector.multiply(ConveyorBelts.IRON_ENTITY_MOVE_SPEED);
+    public void moveEntityOn(Vec3 vector, LivingEntity livingEntity){
+        vector = vector.scale(ConveyorBelts.IRON_ENTITY_MOVE_SPEED);
         moveEntityOn2(vector, livingEntity);
     }
 
-    public Identifier getNextCycleBeltType(){
-        return ConveyorBelts.IRON_SLOPED_CONVEYOR_BELT_DOWN_IDENTIFIER;
+    public ResourceLocation getNextCycleBeltType(){
+        return new ResourceLocation(ConveyorBelts.MOD_ID, "iron_sloped_conveyor_belt_down");
     }
 }

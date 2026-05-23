@@ -1,19 +1,19 @@
 package uk.co.cablepost.conveyorbelts.block;
 
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.ShapeContext;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityTicker;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.block.enums.DoubleBlockHalf;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.ConveyorBelts;
 import uk.co.cablepost.conveyorbelts.blockEntity.SlopedConveyorBeltDownBlockEntity;
@@ -23,47 +23,47 @@ import uk.co.cablepost.conveyorbelts.client.ConveyorBeltsClient;
 import java.util.Objects;
 
 public class SlopedConveyorBeltDown extends SlopedConveyorBeltUp {
-    public SlopedConveyorBeltDown(AbstractBlock.Settings settings) {
+    public SlopedConveyorBeltDown(BlockBehaviour.Properties settings) {
         super(settings);
     }
 
     @Override
-    public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return getOutlineShape2(state, state.get(FACING).getOpposite());
+    public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return getOutlineShape2(state, state.getValue(FACING).getOpposite());
     }
 
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return null;
     }
 
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
-        Direction side = ctx.getSide();
-        PlayerEntity player = ctx.getPlayer();
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        Direction side = ctx.getClickedFace();
+        Player player = ctx.getPlayer();
 
         if(player == null){
-            return this.getDefaultState();
+            return this.defaultBlockState();
         }
 
-        boolean sneaking = false;//player.isSneaking();
-        if (ctx.getWorld().isClient) {
+        boolean sneaking = false;
+        if (ctx.getLevel().isClientSide) {
             sneaking = ConveyorBeltsClient.invertBeltPlacement;
         }
         else{
-            Boolean getInv = ConveyorBelts.invertBeltPlacementOfPlayer.get(player.getUuid());
+            Boolean getInv = ConveyorBelts.invertBeltPlacementOfPlayer.get(player.getUUID());
             sneaking = getInv != null && getInv;
         }
 
-        if((side.getOffsetX() != 0 || side.getOffsetZ() != 0) && side.getOffsetY() == 0){
+        if((side.getStepX() != 0 || side.getStepZ() != 0) && side.getStepY() == 0){
             if(sneaking) {
-                return super.getPlacementState(ctx).with(HALF, DoubleBlockHalf.LOWER);
+                return super.getStateForPlacement(ctx).setValue(HALF, DoubleBlockHalf.LOWER);
             }
             else{
-                return super.getPlacementState(ctx).with(HALF, DoubleBlockHalf.UPPER);
+                return super.getStateForPlacement(ctx).setValue(HALF, DoubleBlockHalf.UPPER);
             }
         }
 
-        return super.getPlacementState(ctx);
+        return super.getStateForPlacement(ctx);
     }
 }

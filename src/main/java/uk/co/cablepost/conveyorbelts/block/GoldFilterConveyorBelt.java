@@ -1,35 +1,44 @@
 package uk.co.cablepost.conveyorbelts.block;
 
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityTicker;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.ConveyorBelts;
 import uk.co.cablepost.conveyorbelts.blockEntity.GoldFilterConveyorBeltBlockEntity;
+import net.minecraft.world.level.block.EntityBlock;
 
 public class GoldFilterConveyorBelt extends FilterConveyorBelt{
-    public GoldFilterConveyorBelt(AbstractBlock.Settings settings) {
+    public GoldFilterConveyorBelt(BlockBehaviour.Properties settings) {
         super(settings);
     }
 
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new GoldFilterConveyorBeltBlockEntity(pos, state);
     }
 
     @Override
     @Nullable
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient ? checkType(type, ConveyorBelts.GOLD_FILTER_CONVEYOR_BELT_BLOCK_ENTITY, GoldFilterConveyorBeltBlockEntity::clientTick) : checkType(type, ConveyorBelts.GOLD_FILTER_CONVEYOR_BELT_BLOCK_ENTITY, GoldFilterConveyorBeltBlockEntity::serverTick);
+    @SuppressWarnings("unchecked")
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level world, BlockState state, BlockEntityType<T> type) {
+        if (type != ConveyorBelts.GOLD_FILTER_CONVEYOR_BELT_BLOCK_ENTITY.get()) return null;
+        BlockEntityTicker<GoldFilterConveyorBeltBlockEntity> ticker;
+        if (world.isClientSide) {
+            ticker = GoldFilterConveyorBeltBlockEntity::clientTick;
+        } else {
+            ticker = GoldFilterConveyorBeltBlockEntity::serverTick;
+        }
+        return (BlockEntityTicker<T>) ticker;
     }
 
     @Override
-    public void moveEntityOn(Vec3d vector, LivingEntity livingEntity){
+    public void moveEntityOn(Vec3 vector, LivingEntity livingEntity){
     }
 }

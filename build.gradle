@@ -1,15 +1,62 @@
 plugins {
-    id 'dev.architectury.loom' version '1.7-SNAPSHOT'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+
     id 'maven-publish'
-    id 'com.matthewprenger.cursegradle' version '1.4.0'
 }
 
-version = project.mod_version.replace('[MC_VER]', project.minecraft_version)
-group = project.maven_group
+version = mod_version + "+" + minecraft_version
+group = maven_group
 
 base {
-    archivesName = project.archives_base_name
+    archivesName = archives_base_name
 }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: mappings_channel, version: mappings_version
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            property 'forge.enabledGameTestNamespaces', mod_id
+            mods {
+                conveyorbelts {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        server {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            property 'forge.enabledGameTestNamespaces', mod_id
+            mods {
+                conveyorbelts {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        data {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            args '--mod', mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
+            mods {
+                conveyorbelts {
+                    source sourceSets.main
+                }
+            }
+        }
+    }
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
     maven {
@@ -19,15 +66,6 @@ repositories {
     maven {
         url 'https://maven.aliyun.com/repository/public/'
     }
-
-    maven {
-        url "https://maven.architectury.dev/"
-    }
-
-    maven {
-        url = "https://maven.saps.dev/minecraft"
-    }
-
     exclusiveContent {
         forRepository {
             maven {
@@ -41,18 +79,8 @@ repositories {
     }
 }
 
-loom {
-    forge {
-        mixinConfig "conveyor-belts.mixins.json"
-    }
-}
-
 dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-    forge "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}"
-
-    modApi "dev.architectury:architectury-forge:${project.architectury_version}"
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 }
 
 processResources {
@@ -70,62 +98,24 @@ processResources {
     }
 }
 
-def targetJavaVersion = 17
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                "Specification-Title"     : mod_id,
+                "Specification-Vendor"    : "cablepost",
+                "Specification-Version"   : "1",
+                "Implementation-Title"    : project.name,
+                "Implementation-Version"  : project.jar.archiveVersion,
+                "Implementation-Vendor"   : "cablepost",
+                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
+    }
+}
+
+jar.finalizedBy('reobfJar')
+
 tasks.withType(JavaCompile).configureEach {
-    it.options.encoding = "UTF-8"
-    it.options.release = targetJavaVersion
+    options.encoding = 'UTF-8'
 }
 
-java {
-    def javaVersion = JavaVersion.toVersion(targetJavaVersion)
-    if (JavaVersion.current() < javaVersion) {
-        toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
-    }
-    withSourcesJar()
-}
 
-jar {
-    from("LICENSE") {
-        rename { "${it}_${project.archives_base_name}" }
-    }
-}
-
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            artifact(remapJar) {
-                builtBy remapJar
-            }
-            artifact(sourcesJar) {
-                builtBy remapSourcesJar
-            }
-        }
-    }
-}
-
-curseforge {
-    if (!project.version.toString().contains('SNAPSHOT')) {
-        apiKey = '[[CF_API]]'
-        project {
-            id = '601907'
-            changelog = 'See https://gitlab.com/billyg270/conveyor-belts/-/commits/master for changes'
-            releaseType = 'release'
-            addGameVersion "$minecraft_version"
-            addGameVersion "Forge"
-
-            relations {
-                optionalDependency 'architectury-api'
-            }
-
-            afterEvaluate {
-                mainArtifact(remapJar)
-                uploadTask.dependsOn(remapJar)
-            }
-        }
-
-        options {
-            forgeGradleIntegration = false
-            javaVersionAutoDetect = false
-        }
-    }
-}

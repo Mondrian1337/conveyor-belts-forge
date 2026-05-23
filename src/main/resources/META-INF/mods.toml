@@ -23,10 +23,3 @@ mandatory=true
 versionRange="${minecraft_version}"
 ordering="NONE"
 side="BOTH"
-
-[[dependencies.conveyorbelts]]
-modId="architectury"
-mandatory=false
-versionRange="[9.0.0,)"
-ordering="AFTER"
-side="BOTH"
