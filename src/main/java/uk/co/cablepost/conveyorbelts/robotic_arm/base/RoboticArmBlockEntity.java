@@ -24,6 +24,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.Nullable;
 import uk.co.cablepost.conveyorbelts.blockEntity.ConveyorBeltBlockEntity;
 import uk.co.cablepost.conveyorbelts.blockEntity.FilterConveyorBeltBlockEntity;
@@ -148,6 +151,18 @@ public class RoboticArmBlockEntity extends BlockEntity implements MenuProvider, 
 
             Container outputInventory = HopperBlockEntity.getContainerAt(level, pos.relative(state.getValue(RoboticArmBlock.FACING)));
 
+            IItemHandler outputItemHandler = null;
+            BlockEntity outputBE = level.getBlockEntity(pos.relative(state.getValue(RoboticArmBlock.FACING)));
+            if (outputBE != null && blockEntity.insertMode != RoboticArmBlockEntity.INSERT_MODE_NONE) {
+                Direction outputDir = state.getValue(RoboticArmBlock.FACING).getOpposite();
+                if (blockEntity.insertMode == RoboticArmBlockEntity.INSERT_MODE_SIDE || blockEntity.insertMode == RoboticArmBlockEntity.INSERT_MODE_SIDE_TOP) {
+                    outputItemHandler = outputBE.getCapability(ForgeCapabilities.ITEM_HANDLER, outputDir).resolve().orElse(null);
+                }
+                if (outputItemHandler == null && (blockEntity.insertMode == RoboticArmBlockEntity.INSERT_MODE_TOP || blockEntity.insertMode == RoboticArmBlockEntity.INSERT_MODE_SIDE_TOP)) {
+                    outputItemHandler = outputBE.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.UP).resolve().orElse(null);
+                }
+            }
+
             int[] outputAvailableSlots = new int[0];
             int[] outputAvailableSlotsFallback = new int[0];
 
@@ -176,58 +191,127 @@ public class RoboticArmBlockEntity extends BlockEntity implements MenuProvider, 
             }
 
             if (itemStack.isEmpty()) {
-                Container inputInventory = HopperBlockEntity.getContainerAt(level, pos.relative(state.getValue(RoboticArmBlock.FACING).getOpposite()));
+                BlockPos inputPos = pos.relative(state.getValue(RoboticArmBlock.FACING).getOpposite());
+                boolean extracted = false;
 
-                if (inputInventory != null) {
-                    int[] inputAvailableSlots = IntStream.range(0, inputInventory.getContainerSize()).toArray();
-                    if (inputInventory instanceof WorldlyContainer si) {
-                        inputAvailableSlots = si.getSlotsForFace(Direction.DOWN);
-                    }
+                IItemHandler inputItemHandler = null;
+                BlockEntity inputBE = level.getBlockEntity(inputPos);
+                if (inputBE != null) {
+                    Direction inputSide = state.getValue(RoboticArmBlock.FACING);
+                    inputItemHandler = inputBE.getCapability(ForgeCapabilities.ITEM_HANDLER, inputSide).resolve().orElse(null);
+                }
 
-                    for (int slot : inputAvailableSlots) {
-                        ItemStack itemStackToExtract = inputInventory.getItem(slot);
-                        if (itemStackToExtract.isEmpty()) {
-                            continue;
+                if (inputItemHandler != null) {
+                    for (int slot = 0; slot < inputItemHandler.getSlots() && !extracted; slot++) {
+                        ItemStack stackInSlot = inputItemHandler.getStackInSlot(slot);
+                        if (stackInSlot.isEmpty()) continue;
+
+                        ItemStack simulateExtract = inputItemHandler.extractItem(slot, blockEntity.maxStackSize, true);
+                        if (simulateExtract.isEmpty()) continue;
+
+                        int canMove = 0;
+                        if (outputItemHandler != null) {
+                            ItemStack remaining = ItemHandlerHelper.insertItemStacked(outputItemHandler, simulateExtract.copy(), true);
+                            canMove = simulateExtract.getCount() - remaining.getCount();
                         }
-                        if (inputInventory instanceof WorldlyContainer sidedInputInventory) {
-                            if (!sidedInputInventory.canTakeItemThroughFace(slot, itemStackToExtract, Direction.DOWN)) {
-                                continue;
+                        if (canMove == 0 && outputInventory != null) {
+                            GetCanMoveResp canMoveResp = blockEntity.getCanMoveMultiple(simulateExtract, outputInventory, outputAvailableSlots, outputAvailableSlotsFallback, insertDirection, fallbackInsertDirection);
+                            if (canMoveResp.canMove > 0) {
+                                canMove = Math.min(canMoveResp.canMove, blockEntity.maxStackSize);
                             }
                         }
 
-                        GetCanMoveResp canMove = blockEntity.getCanMoveMultiple(itemStackToExtract, outputInventory, outputAvailableSlots, outputAvailableSlotsFallback, insertDirection, fallbackInsertDirection);
+                        if (canMove > 0) {
+                            ItemStack extractedStack = inputItemHandler.extractItem(slot, canMove, false);
+                            if (!extractedStack.isEmpty()) {
+                                blockEntity.setItem(0, extractedStack);
+                                toMarkDirty = true;
+                                extracted = true;
+                            }
+                        }
+                    }
+                }
 
-                        if (canMove.canMove > 0 && outputInventory != null) {
-                            canMove.canMove = Math.min(canMove.canMove, blockEntity.maxStackSize);
+                if (!extracted) {
+                    Container inputInventory = HopperBlockEntity.getContainerAt(level, inputPos);
 
-                            ItemStack itemStackTaken = itemStackToExtract.copy();
-                            itemStackTaken.setCount(canMove.canMove);
+                    if (inputInventory != null) {
+                        int[] inputAvailableSlots = IntStream.range(0, inputInventory.getContainerSize()).toArray();
+                        if (inputInventory instanceof WorldlyContainer si) {
+                            inputAvailableSlots = si.getSlotsForFace(Direction.DOWN);
+                        }
 
-                            blockEntity.setItem(0, itemStackTaken);
-                            inputInventory.removeItem(slot, canMove.canMove);
-                            inputInventory.setChanged();
-                            toMarkDirty = true;
-                            break;
+                        for (int slot : inputAvailableSlots) {
+                            ItemStack itemStackToExtract = inputInventory.getItem(slot);
+                            if (itemStackToExtract.isEmpty()) {
+                                continue;
+                            }
+                            if (inputInventory instanceof WorldlyContainer sidedInputInventory) {
+                                if (!sidedInputInventory.canTakeItemThroughFace(slot, itemStackToExtract, Direction.DOWN)) {
+                                    continue;
+                                }
+                            }
+
+                            int canMove = 0;
+
+                            if (outputItemHandler != null) {
+                                ItemStack copyStack = itemStackToExtract.copy();
+                                copyStack.setCount(Math.min(copyStack.getCount(), blockEntity.maxStackSize));
+                                ItemStack simulatedRemaining = ItemHandlerHelper.insertItemStacked(outputItemHandler, copyStack, true);
+                                canMove = copyStack.getCount() - simulatedRemaining.getCount();
+                            }
+
+                            if (canMove == 0 && outputInventory != null) {
+                                GetCanMoveResp canMoveResp = blockEntity.getCanMoveMultiple(itemStackToExtract, outputInventory, outputAvailableSlots, outputAvailableSlotsFallback, insertDirection, fallbackInsertDirection);
+                                if (canMoveResp.canMove > 0) {
+                                    canMove = Math.min(canMoveResp.canMove, blockEntity.maxStackSize);
+                                }
+                            }
+
+                            if (canMove > 0) {
+                                ItemStack itemStackTaken = itemStackToExtract.copy();
+                                itemStackTaken.setCount(canMove);
+
+                                blockEntity.setItem(0, itemStackTaken);
+                                inputInventory.removeItem(slot, canMove);
+                                inputInventory.setChanged();
+                                toMarkDirty = true;
+                                break;
+                            }
                         }
                     }
                 }
             } else {
-                GetCanMoveResp canMove = blockEntity.getCanMoveMultiple(itemStack, outputInventory, outputAvailableSlots, outputAvailableSlotsFallback, insertDirection, fallbackInsertDirection);
+                boolean inserted = false;
 
-                if (canMove.canMove > 0 && outputInventory != null) {
-                    canMove.canMove = Math.min(canMove.canMove, blockEntity.maxStackSize);
+                if (outputItemHandler != null) {
+                    ItemStack remaining = ItemHandlerHelper.insertItemStacked(outputItemHandler, itemStack.copy(), false);
+                    int insertedCount = itemStack.getCount() - remaining.getCount();
+                    if (insertedCount > 0) {
+                        blockEntity.removeItem(0, insertedCount);
+                        toMarkDirty = true;
+                        inserted = true;
+                    }
+                }
 
-                    ItemStack insertedStack = canMove.itemStackToInsertOn.isEmpty() ? itemStack.copy() : canMove.itemStackToInsertOn.copy();
-                    if (!canMove.itemStackToInsertOn.isEmpty()) {
-                        insertedStack.setCount(insertedStack.getCount() + canMove.canMove);
+                if (!inserted && outputInventory != null) {
+                    GetCanMoveResp canMove = blockEntity.getCanMoveMultiple(itemStack, outputInventory, outputAvailableSlots, outputAvailableSlotsFallback, insertDirection, fallbackInsertDirection);
+
+                    if (canMove.canMove > 0) {
+                        canMove.canMove = Math.min(canMove.canMove, blockEntity.maxStackSize);
+
+                        ItemStack insertedStack = canMove.itemStackToInsertOn.isEmpty() ? itemStack.copy() : canMove.itemStackToInsertOn.copy();
+                        if (!canMove.itemStackToInsertOn.isEmpty()) {
+                            insertedStack.setCount(insertedStack.getCount() + canMove.canMove);
+                        }
+                        else{
+                            insertedStack.setCount(canMove.canMove);
+                        }
+                        outputInventory.setItem(canMove.slot, insertedStack);
+                        blockEntity.removeItem(0, canMove.canMove);
+                        outputInventory.setChanged();
+                        toMarkDirty = true;
                     }
-                    else{
-                        insertedStack.setCount(canMove.canMove);
-                    }
-                    outputInventory.setItem(canMove.slot, insertedStack);
-                    blockEntity.removeItem(0, canMove.canMove);
-                    outputInventory.setChanged();
-                    toMarkDirty = true;
                 }
             }
         }
