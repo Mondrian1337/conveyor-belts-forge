@@ -26,6 +26,12 @@ public class FilterRoboticArmBlockEntity extends RoboticArmBlockEntity {
     }
 
     @Override
+    public boolean canExtractThroughFilter(ItemStack stack) {
+        ItemStack filterStack = getItem(1);
+        return filterStack.isEmpty() || ItemFilters.Filter(filterStack, stack);
+    }
+
+    @Override
     public GetCanMoveResp getCanMove(ItemStack itemStack, Container outputInventory, int[] slots, Direction direction){
         ItemStack filterStack = getItem(1);
         if(!filterStack.isEmpty() && !ItemFilters.Filter(filterStack, itemStack)){

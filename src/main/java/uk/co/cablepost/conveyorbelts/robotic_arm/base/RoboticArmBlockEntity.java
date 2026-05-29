@@ -209,6 +209,8 @@ public class RoboticArmBlockEntity extends BlockEntity implements MenuProvider, 
                         ItemStack simulateExtract = inputItemHandler.extractItem(slot, blockEntity.maxStackSize, true);
                         if (simulateExtract.isEmpty()) continue;
 
+                        if (!blockEntity.canExtractThroughFilter(simulateExtract)) continue;
+
                         int canMove = 0;
                         if (outputItemHandler != null) {
                             ItemStack remaining = ItemHandlerHelper.insertItemStacked(outputItemHandler, simulateExtract.copy(), true);
@@ -246,6 +248,9 @@ public class RoboticArmBlockEntity extends BlockEntity implements MenuProvider, 
                             if (itemStackToExtract.isEmpty()) {
                                 continue;
                             }
+
+                            if (!blockEntity.canExtractThroughFilter(itemStackToExtract)) continue;
+
                             if (inputInventory instanceof WorldlyContainer sidedInputInventory) {
                                 if (!sidedInputInventory.canTakeItemThroughFace(slot, itemStackToExtract, Direction.DOWN)) {
                                     continue;
@@ -319,6 +324,10 @@ public class RoboticArmBlockEntity extends BlockEntity implements MenuProvider, 
         if(toMarkDirty){
             blockEntity.setChanged();
         }
+    }
+
+    public boolean canExtractThroughFilter(ItemStack stack) {
+        return true;
     }
 
     public GetCanMoveResp getCanMoveMultiple(
