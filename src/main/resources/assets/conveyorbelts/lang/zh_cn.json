@@ -22,5 +22,7 @@
   "block.conveyorbelts.gold_robotic_arm": "金制动力臂",
   "block.conveyorbelts.wood_filter_robotic_arm": "木制智能动力臂",
   "block.conveyorbelts.iron_filter_robotic_arm": "铁制智能动力臂",
-  "block.conveyorbelts.gold_filter_robotic_arm": "金制智能动力臂"
+  "block.conveyorbelts.gold_filter_robotic_arm": "金制智能动力臂",
+  "block.conveyorbelts.netherite_robotic_arm": "下界合金制动力臂",
+  "block.conveyorbelts.netherite_filter_robotic_arm": "下界合金制智能动力臂"
 }

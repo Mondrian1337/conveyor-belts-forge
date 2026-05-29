@@ -101,9 +101,9 @@ public final class ConveyorBeltsNetworking {
             ConveyorBelts.invertBeltPlacementOfPlayer.put(context.getSender().getUUID(), packet.invert);
             if (packet.sendChatMessage) {
                 if (packet.invert) {
-                    context.getSender().displayClientMessage(Component.translatable("Component.conveyorbelts.belt_will_place_away.message").withStyle(ChatFormatting.GRAY), false);
+                    context.getSender().displayClientMessage(Component.translatable("text.conveyorbelts.belt_will_place_away.message").withStyle(ChatFormatting.GRAY), false);
                 } else {
-                    context.getSender().displayClientMessage(Component.translatable("Component.conveyorbelts.belt_will_place_towards.message").withStyle(ChatFormatting.GRAY), false);
+                    context.getSender().displayClientMessage(Component.translatable("text.conveyorbelts.belt_will_place_towards.message").withStyle(ChatFormatting.GRAY), false);
                 }
             }
             context.setPacketHandled(true);
